@@ -389,9 +389,51 @@ ext.bluespiceWikiFarm.ui.ManagementPanel.prototype.openTaskDialog = function ( a
 		windowManager.openWindow( dialog ).closed.then( ( res ) => {
 			$( document.body ).remove( windowManager.$element );
 			if ( res && res.needsReload ) {
-				this.grid.getStore().reload();
+				this.jumpToPage( this.grid.paginator ? this.grid.paginator.currentPageIndex : 0 );
 				this.evaluateLimits();
 			}
 		} );
 	}
+};
+
+/**
+ * Reloads the grid and jumps to the given (0-based) page index.
+ *
+ * @param {number} pageIndex
+ * @return {jQuery.Promise}
+ */
+ext.bluespiceWikiFarm.ui.ManagementPanel.prototype.jumpToPage = function ( pageIndex ) {
+	const dfd = $.Deferred();
+
+	this.grid.getStore().reload().done( () => {
+		this.advanceToPage( pageIndex ).done( () => {
+			dfd.resolve();
+		} );
+	} );
+
+	return dfd.promise();
+};
+
+/**
+ * Repeatedly triggers the grid's paginator "next" action until the given (0-based) page index
+ * is reached.
+ *
+ * @param {number} pageIndex
+ * @return {jQuery.Promise}
+ */
+ext.bluespiceWikiFarm.ui.ManagementPanel.prototype.advanceToPage = function ( pageIndex ) {
+	const dfd = $.Deferred();
+
+	if ( !this.grid.paginator || pageIndex <= 0 ) {
+		dfd.resolve();
+		return dfd.promise();
+	}
+
+	$.when( this.grid.paginator.next() ).done( () => {
+		this.advanceToPage( pageIndex - 1 ).done( () => {
+			dfd.resolve();
+		} );
+	} );
+
+	return dfd.promise();
 };
