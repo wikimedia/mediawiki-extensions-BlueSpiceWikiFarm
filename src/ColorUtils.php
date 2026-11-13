@@ -14,7 +14,7 @@ class ColorUtils {
 			$color = '#3e5389';
 		}
 		$lightText = $instance->getMetadata()['instanceColor']['lightText'] ?? true;
-		if ( !$lightText && !( $instance instanceof RootInstanceEntity ) ) {
+		if ( !$lightText ) {
 			return $this->getContrastForeground( $color, false );
 		}
 		return $color;

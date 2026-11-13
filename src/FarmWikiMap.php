@@ -102,7 +102,7 @@ class FarmWikiMap {
 	 */
 	private function load() {
 		$this->map = $this->instanceStore->getWikiMap();
-		$this->map[$this->config->get( 'rootInstanceWikiId' )] = new RootInstanceEntity();
+		$this->map[$this->config->get( 'rootInstanceWikiId' )] = $this->instanceStore->getInstanceByPath( 'w' );
 	}
 
 	/**

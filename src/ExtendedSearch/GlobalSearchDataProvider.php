@@ -5,7 +5,6 @@ namespace BlueSpice\WikiFarm\ExtendedSearch;
 use BlueSpice\WikiFarm\AccessControl\IAccessStore;
 use BlueSpice\WikiFarm\FarmWikiMap;
 use BlueSpice\WikiFarm\InstanceStore;
-use BlueSpice\WikiFarm\RootInstanceEntity;
 use MediaWiki\Config\Config;
 use MediaWiki\Permissions\Authority;
 
@@ -59,9 +58,7 @@ class GlobalSearchDataProvider {
 		$targets = [];
 
 		if ( $this->farmConfig->get( 'searchInMainInstance' ) ) {
-			$instance = new RootInstanceEntity(
-				$this->farmConfig->get( 'managementDBname' ), $this->farmConfig->get( 'managementDBprefix' )
-			);
+			$instance = $this->instanceStore->getInstanceByPath( 'w' );
 			$targets['w'] = [
 				'wiki_id' => $instance->getWikiId(),
 				'instance' => $instance,

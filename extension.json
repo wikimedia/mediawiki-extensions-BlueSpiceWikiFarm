@@ -45,7 +45,8 @@
 				}
 			},
 			"ConfigDefinitionRegistry": {
-				"WikiFarmAccessLevel": "\\BlueSpice\\WikiFarm\\ConfigDefinition\\WikiFarmAccessLevel::getInstance"
+				"WikiFarmAccessLevel": "\\BlueSpice\\WikiFarm\\ConfigDefinition\\WikiFarmAccessLevel::getInstance",
+				"WikiFarmMainInstanceColor": "\\BlueSpice\\WikiFarm\\ConfigDefinition\\WikiFarmMainInstanceColor::getInstance"
 			}
 		},
 		"BlueSpiceExtendedSearch": {
@@ -1111,6 +1112,10 @@
 		}
 	},
 	"config": {
+		"WikiFarmMainInstanceColor": {
+			"value": "#3e5389",
+			"description": "Main wiki identity color, editable through ConfigManager on the main wiki."
+		},
 		"WikiFarmAccessLevel": {
 			"value": null
 		},

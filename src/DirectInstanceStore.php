@@ -24,11 +24,14 @@ class DirectInstanceStore {
 	/** @var InstanceEntity[]|null */
 	private ?array $instances = null;
 
+	private RootInstanceColorLookup $rootColorLookup;
+
 	/**
 	 * @param ManagementDatabaseFactory $databaseFactory
 	 */
 	public function __construct( ManagementDatabaseFactory $databaseFactory ) {
 		$this->databaseFactory = $databaseFactory;
+		$this->rootColorLookup = new RootInstanceColorLookup( $databaseFactory );
 	}
 
 	/**
@@ -173,7 +176,8 @@ class DirectInstanceStore {
 			return new RootInstanceEntity(
 				$config->get( 'managementDBname' ) ?? '<root>',
 				$config->get( 'managementDBprefix' ) ?? '',
-				$config->get( 'rootInstanceWikiId' ) ?? ''
+				$config->get( 'rootInstanceWikiId' ) ?? '',
+				$this->rootColorLookup
 			);
 		}
 		return $this->getOne( [ 'sfi_path' => $path ] );
@@ -391,7 +395,7 @@ class DirectInstanceStore {
 	 */
 	public function getCurrentInstance(): ?InstanceEntity {
 		if ( defined( 'FARMER_IS_ROOT_WIKI_CALL' ) && FARMER_IS_ROOT_WIKI_CALL ) {
-			return new RootInstanceEntity();
+			return $this->getInstanceByPath( 'w' );
 		}
 		if ( defined( 'FARMER_CALLED_INSTANCE' ) && FARMER_CALLED_INSTANCE ) {
 			return $this->getInstanceByIdOrPath( FARMER_CALLED_INSTANCE );

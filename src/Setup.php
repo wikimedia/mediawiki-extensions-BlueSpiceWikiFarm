@@ -62,6 +62,10 @@ class Setup {
 		return self::INSTANCE_BADGE_COLORS;
 	}
 
+	public static function getMainInstanceColors(): array {
+		return [ RootInstanceEntity::MAIN_INSTANCE_COLOR, ...self::INSTANCE_BADGE_COLORS ];
+	}
+
 	public static function onRegistration() {
 		if ( defined( 'MW_QUIBBLE_CI' ) ) {
 			define( 'FARMER_CALLED_INSTANCE', '' );
