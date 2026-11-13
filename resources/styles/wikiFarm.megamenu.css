@@ -3,8 +3,8 @@
 	--wiki-instance-fg--hover: #3e5389;
 	--wiki-instance-bg--hover: #fff;
 	--wiki-instance-fg--active: #3e5389;
-	--wiki-instance-main-bg: #f1f3f9;
-	--wiki-instance-main-fg: #3e5389;
+	--wiki-instance-main-bg: var( --bs-main-wiki-background, #f1f3f9 );
+	--wiki-instance-main-fg: var( --bs-main-wiki-foreground, #3e5389 );
 }
 
 #farm-wikis-mm .mega-menu-wrapper {

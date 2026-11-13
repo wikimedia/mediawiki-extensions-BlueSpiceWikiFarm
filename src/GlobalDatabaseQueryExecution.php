@@ -226,14 +226,12 @@ class GlobalDatabaseQueryExecution {
 		if ( $this->instances === null ) {
 			$this->instances = [];
 			if ( in_array( 'w', $accessiblePaths ) ) {
-				$this->instances['w'] = new RootInstanceEntity();
+				$this->instances['w'] = $this->instanceStore->getInstanceByPath( 'w' );
 			}
 			$this->instanceDatabases = [];
 			foreach ( $accessiblePaths as $accessiblePath ) {
 				if ( $accessiblePath === 'w' ) {
-					$instance = new RootInstanceEntity(
-						$this->farmConfig->get( 'managementDBname' ), $this->farmConfig->get( 'managementDBprefix' )
-					);
+					$instance = $this->instanceStore->getInstanceByPath( 'w' );
 				} else {
 					$instance = $this->instanceStore->getInstanceByPath( $accessiblePath );
 				}

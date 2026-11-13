@@ -1,6 +1,6 @@
 :root {
-	--breadcrumb-default-bg: #3e5389;
-	--breadcrumb-default-fg: #fff;
+	--breadcrumb-default-bg: var( --bs-main-wiki-color, #3e5389 );
+	--breadcrumb-default-fg: var( --bs-main-wiki-text-color, #fff );
 }
 
 .root-node + .root-node::after {
