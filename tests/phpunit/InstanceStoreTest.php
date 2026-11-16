@@ -12,7 +12,6 @@ use InvalidArgumentException;
 use MediaWiki\Config\Config;
 use PHPUnit\Framework\TestCase;
 use Random\RandomException;
-use Wikimedia\Rdbms\Database;
 use Wikimedia\Rdbms\FakeResultWrapper;
 use Wikimedia\Rdbms\IDatabase;
 
@@ -30,7 +29,9 @@ class InstanceStoreTest extends TestCase {
 	 * @return void
 	 */
 	public function testStore( InstanceEntity $entity, bool $queryRes, array $expected ) {
-		$dbMock = $this->createMock( Database::class );
+		$dbMock = $this->getMockBuilder( IDatabase::class )
+			->addMethods( [ 'tableExists' ] )
+			->getMockForAbstractClass();
 		$dbMock->expects( $this->once() )->method( $expected['method'] )->with( ...$expected['data'] );
 		$dbMock->method( 'tableExists' )->willReturn( true );
 		$dbMock->method( 'timestamp' )->willReturnCallback( static function ( $value ) {
@@ -71,7 +72,9 @@ class InstanceStoreTest extends TestCase {
 	 */
 	public function testGetInstance() {
 		$queryResMock = new FakeResultWrapper( [ (object)$this->getEntity()->dbSerialize() ] );
-		$dbMock = $this->createMock( Database::class );
+		$dbMock = $this->getMockBuilder( IDatabase::class )
+			->addMethods( [ 'tableExists' ] )
+			->getMockForAbstractClass();
 		$selectQueryMock = $this->createMock( \Wikimedia\Rdbms\SelectQueryBuilder::class );
 		$selectQueryMock->method( 'from' )->willReturnSelf();
 		$selectQueryMock->method( 'select' )->willReturnSelf();
@@ -170,7 +173,7 @@ class InstanceStoreTest extends TestCase {
 	 * @throws RandomException
 	 */
 	public function testNewEmptyInstance( string $path, array $config, ?array $expected ) {
-		$dbMock = $this->createMock( Database::class );
+		$dbMock = $this->createMock( IDatabase::class );
 		$managementDBFactoryMock = $this->createMock( ManagementDatabaseFactory::class );
 		$managementDBFactoryMock->method( 'getManagementConnection' )->willReturn( $dbMock );
 		$store = new InstanceStore( $managementDBFactoryMock );

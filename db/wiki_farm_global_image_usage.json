@@ -1,0 +1,60 @@
+[
+	{
+		"name": "wiki_farm_global_image_usage",
+		"comment": "Global per-page image usage index across wiki farm instances",
+		"columns": [
+			{
+				"name": "wfgiu_wiki_id",
+				"type": "string",
+				"options": { "notnull": true, "length": 255 }
+			},
+			{
+				"name": "wfgiu_instance_path",
+				"type": "string",
+				"options": { "notnull": true, "length": 255 }
+			},
+			{
+				"name": "wfgiu_page_id",
+				"type": "integer",
+				"options": { "notnull": true, "unsigned": true }
+			},
+			{
+				"name": "wfgiu_page_namespace",
+				"type": "integer",
+				"options": { "notnull": true }
+			},
+			{
+				"name": "wfgiu_page_title",
+				"type": "string",
+				"options": { "notnull": true, "length": 255 }
+			},
+			{
+				"name": "wfgiu_file_name",
+				"type": "string",
+				"options": { "notnull": true, "length": 255 }
+			},
+			{
+				"name": "wfgiu_touched",
+				"type": "mwtimestamp",
+				"options": { "notnull": true }
+			}
+		],
+		"indexes": [
+			{
+				"name": "wfgiu_wiki_page",
+				"columns": [ "wfgiu_wiki_id", "wfgiu_page_id" ],
+				"unique": false
+			},
+			{
+				"name": "wfgiu_wiki_page_file",
+				"columns": [ "wfgiu_wiki_id", "wfgiu_page_id", "wfgiu_file_name" ],
+				"unique": true
+			},
+			{
+				"name": "wfgiu_file_name",
+				"columns": [ "wfgiu_file_name" ],
+				"unique": false
+			}
+		]
+	}
+]

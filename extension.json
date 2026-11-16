@@ -61,7 +61,8 @@
 			"PluginModules": [
 				"ext.bluespice.wikiFarm.combinedTitleInput",
 				"ext.bluespice.wikiFarm.ve.overrideTemplateDialog",
-				"ext.bluespice.wikiFarm.ve.sharedUpload"
+				"ext.bluespice.wikiFarm.ve.sharedUpload",
+				"ext.bluespice.wikiFarm.ve.sharedFileGridLoader"
 			]
 		},
 		"EnhancedUpload": {
@@ -415,6 +416,27 @@
 				"wikifarm-upload-file-foreign-repo-label"
 			]
 		},
+		"ext.bluespice.wikiFarm.ve.sharedFileGrid": {
+			"scripts": [
+				"ve/plugin/SharedFilesFileGrid.js",
+				"ve/ext.bluespice.wikiFarm.ve.sharedFileGrid.js"
+			],
+			"messages": [
+				"wikifarm-ve-shared-files-grid-title"
+			],
+			"dependencies": [
+				"ext.bluespice.wikiFarm.bootstrap",
+				"oojs-ui"
+			]
+		},
+		"ext.bluespice.wikiFarm.ve.sharedFileGridLoader": {
+			"scripts": [
+				"ve/conditionalSharedFileGridLoader.js"
+			],
+			"dependencies": [
+				"ext.bluespice.wikiFarm.bootstrap"
+			]
+		},
 		"ext.bluespice.wikiFarm.accessManagement.skeleton": {
 			"styles": [
 				"styles/accessManagement.skeleton.css"
@@ -715,7 +737,15 @@
 		"MWStakeDynamicConfigManagerLoaded": "setSystemGroupType",
 		"MWStakeDynamicConfigRegisterConfigs": "registerDynamicConfig",
 		"NotifyMeRegisterEvents": "registerNotifyMeEvents",
-		"NotifyMeSearchInWikis": "setSearchableWikis"
+		"NotifyMeSearchInWikis": "setSearchableWikis",
+		"BsContextMenuGetTitle": "handleSharedResources",
+		"BsContextMenuGetItems": "handleSharedResources",
+		"GetLocalURL": "handleSharedResources",
+		"LinksUpdateComplete": "globalImageUsage",
+		"PageDeleteComplete": "globalImageUsage",
+		"PageMoveComplete": "globalImageUsage",
+		"PageUndeleteComplete": "globalImageUsage",
+		"ImagePageAfterImageLinks": "globalImageUsage"
 	},
 	"HookHandlers": {
 		"runDatabaseUpdates": {
@@ -855,6 +885,16 @@
 		"setSearchableWikis": {
 			"class": "BlueSpice\\WikiFarm\\Hook\\Integration\\NotifyMeSetSearchableWikis",
 			"services": [ "BlueSpiceWikiFarm.WikiMap" ]
+		},
+		"globalImageUsage": {
+			"class": "BlueSpice\\WikiFarm\\GlobalImageUsage",
+			"services": [
+				"BlueSpiceWikiFarm.ManagementDatabaseFactory",
+				"DBLoadBalancer",
+				"BlueSpiceWikiFarm.InstanceStore",
+				"BlueSpiceWikiFarm._Config",
+				"TitleFactory"
+			]
 		}
 	},
 	"RestRoutes": [

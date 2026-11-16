@@ -18,7 +18,6 @@ use MWStake\MediaWiki\Component\ProcessManager\ManagedProcess;
 use MWStake\MediaWiki\Component\ProcessManager\ProcessManager;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
-use Wikimedia\Rdbms\Database;
 use Wikimedia\Rdbms\DatabaseFactory;
 use Wikimedia\Rdbms\IDatabase;
 
@@ -262,7 +261,9 @@ class InstanceManager {
 	 * @return IDatabase|null
 	 */
 	public function getDatabaseConnectionForInstance( InstanceEntity $instance ): ?IDatabase {
-		return $this->getDatabaseConnectionForRawParams( $instance->getDbName(), $instance->getDBPrefix(), $instance->getDbSchemaName() );
+		return $this->getDatabaseConnectionForRawParams(
+			$instance->getDbName(), $instance->getDBPrefix(), $instance->getDbSchemaName()
+		);
 	}
 
 	/**
@@ -270,9 +271,11 @@ class InstanceManager {
 	 * @param string $dbName
 	 * @param string $dbPrefix
 	 * @param string|null $dbSchemaName
-	 * @return Database|null
+	 * @return \Wikimedia\Rdbms\IDatabase|null
 	 */
-	public function getDatabaseConnectionForRawParams( string $dbName, string $dbPrefix, ?string $dbSchemaName = null ) {
+	public function getDatabaseConnectionForRawParams(
+		string $dbName, string $dbPrefix, ?string $dbSchemaName = null
+	) {
 		try {
 			$db = $this->databaseFactory->create( $this->mainConfig->get( 'DBtype' ), [
 				'host' => $this->mainConfig->get( 'DBserver' ),

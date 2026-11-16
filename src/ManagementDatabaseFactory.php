@@ -4,7 +4,6 @@ namespace BlueSpice\WikiFarm;
 
 use MediaWiki\Config\Config;
 use RuntimeException;
-use Wikimedia\Rdbms\Database;
 use Wikimedia\Rdbms\DatabaseFactory;
 use Wikimedia\Rdbms\IDatabase;
 
@@ -14,7 +13,7 @@ class ManagementDatabaseFactory {
 	 * Connections to the management and shared user database, shared by all instances of this
 	 * class in the current process. Callers must not close them.
 	 *
-	 * @var Database[]
+	 * @var IDatabase[]
 	 */
 	private static array $sharedConnections = [];
 
@@ -29,9 +28,9 @@ class ManagementDatabaseFactory {
 	/**
 	 * Shared connection to the management database. Do not close it.
 	 *
-	 * @return Database
+	 * @return IDatabase
 	 */
-	public function getManagementConnection(): Database {
+	public function getManagementConnection(): IDatabase {
 		return $this->getSharedConnection(
 			$this->config->get( 'managementDBname' ),
 			$this->config->get( 'managementDBprefix' ),
@@ -55,7 +54,7 @@ class ManagementDatabaseFactory {
 	 * Creates a new connection to the shared user database. The caller is responsible for closing it.
 	 * Use `getSharedUserConnection` if no dedicated connection is required.
 	 *
-	 * @return Database
+	 * @return IDatabase
 	 */
 	public function createSharedUserDatabaseConnection(): IDatabase {
 		[ $name, $prefix, $schema ] = $this->getSharedUserDbData();
@@ -64,9 +63,9 @@ class ManagementDatabaseFactory {
 
 	/**
 	 * @param InstanceEntity $instance
-	 * @return Database|null
+	 * @return IDatabase|null
 	 */
-	public function getInstanceDatabaseConnection( InstanceEntity $instance ): ?Database {
+	public function getInstanceDatabaseConnection( InstanceEntity $instance ): ?IDatabase {
 		return $this->createDatabaseConnection(
 			$instance->getDbName(), $instance->getDBPrefix(), $instance->getDbSchemaName()
 		);
@@ -83,9 +82,9 @@ class ManagementDatabaseFactory {
 	 * @param string $name
 	 * @param string $prefix
 	 * @param string|null $schema
-	 * @return Database
+	 * @return IDatabase
 	 */
-	private function getSharedConnection( string $name, string $prefix, ?string $schema ): Database {
+	private function getSharedConnection( string $name, string $prefix, ?string $schema ): IDatabase {
 		$key = implode( '|', [
 			$this->config->get( 'managementDBtype' ),
 			$this->config->get( 'managementDBserver' ),

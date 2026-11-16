@@ -265,6 +265,7 @@
 	"wikifarm-instances-grid-favourites-label-remove": "Button label to remove wiki from favorites",
 	"wikifarm-instances-favourite-notification-add": "Notification message\nParameters:\n* - $1 name of wiki",
 	"wikifarm-instances-favourite-notification-remove": "Notification message\nParameters:\n* - $1 name of wiki",
+	"wikifarm-global-image-usage-heading": "Heading shown on shared file pages above cross-wiki usage entries.",
 	"wikifarm-global-label": "Badge label",
 	"wikifarm-access-tab-general-settings": "Tab label",
 	"wikifarm-access-tab-roles": "Tab label",
@@ -448,5 +449,7 @@
 	"wikifarm-action-createarchive-description": "Description shown for action in management interface",
 	"wikifarm-action-archivestorepackage-description": "Description shown for action in management interface",
 	"wikifarm-action-cleanuparchive-description": "Description shown for action in management interface",
-	"wikifarm-import-error-package-dbtype-mismatch": "Error message shown when the import package database type is not supported by the current wiki installation."
+	"wikifarm-import-error-package-dbtype-mismatch": "Error message shown when the import package database type is not supported by the current wiki installation.",
+	"wikifarm-ve-shared-files-grid-title": "Title of the tab in VE's media dialog",
+	"wikifarm-shared-resources-filelist-banner": "Banner text for the shared resources file list.\n$1 - full URL of the shared resources wiki"
 }

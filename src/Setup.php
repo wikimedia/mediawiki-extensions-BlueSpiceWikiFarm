@@ -113,6 +113,7 @@ class Setup {
 			$data['useSharedResources'] = true;
 			$data['sharedWikiPath'] = $sharedInstance?->getPath();
 			$data['sharedWikiApiUrl'] = $sharedInstanceUrl ? $sharedInstanceUrl . '/api.php' : null;
+			$data['sharedWikiRestUrl'] = $sharedInstanceUrl ? $sharedInstanceUrl . '/rest.php' : null;
 		}
 
 		return $data;

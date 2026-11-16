@@ -445,5 +445,8 @@
 	"wikifarm-action-createarchive-description": "Create archive package",
 	"wikifarm-action-archivestorepackage-description": "Store archive package",
 	"wikifarm-action-cleanuparchive-description": "Clean up temporary files",
-	"wikifarm-import-error-package-dbtype-mismatch": "Import package contains a database type that is not supported by the wiki"
+	"wikifarm-import-error-package-dbtype-mismatch": "Import package contains a database type that is not supported by the wiki",
+	"wikifarm-shared-resources-filelist-banner": "Only files from this wiki are listed. Shared files are listed in the [$1 file list of the shared resources wiki]",
+	"wikifarm-global-image-usage-heading": "Used in other wikis",
+	"wikifarm-ve-shared-files-grid-title": "Shared files"
 }

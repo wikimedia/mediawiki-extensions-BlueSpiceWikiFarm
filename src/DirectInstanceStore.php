@@ -6,8 +6,8 @@ use DateTime;
 use LogicException;
 use RuntimeException;
 use Throwable;
-use Wikimedia\Rdbms\Database;
 use Wikimedia\Rdbms\FakeResultWrapper;
+use Wikimedia\Rdbms\IDatabase;
 use Wikimedia\Rdbms\IResultWrapper;
 
 /**
@@ -35,9 +35,9 @@ class DirectInstanceStore {
 	}
 
 	/**
-	 * @return Database
+	 * @return IDatabase
 	 */
-	protected function getDB(): Database {
+	protected function getDB(): IDatabase {
 		return $this->databaseFactory->getManagementConnection();
 	}
 
@@ -417,11 +417,11 @@ class DirectInstanceStore {
 	}
 
 	/**
-	 * @param Database|null $db
+	 * @param IDatabase|null $db
 	 * @param bool $reload
 	 * @return void
 	 */
-	private function load( ?Database $db = null, bool $reload = false ) {
+	private function load( ?IDatabase $db = null, bool $reload = false ) {
 		if ( $this->instances === null || $reload ) {
 			// Benchmark: ~100 instances => 3ms
 			$this->instances = [];
@@ -450,10 +450,10 @@ class DirectInstanceStore {
 
 	/**
 	 * @param string $instanceId
-	 * @param Database|null $db
+	 * @param IDatabase|null $db
 	 * @return void
 	 */
-	public function reloadInstance( string $instanceId, ?Database $db = null ) {
+	public function reloadInstance( string $instanceId, ?IDatabase $db = null ) {
 		if ( $this->instances === null ) {
 			$this->load( $db );
 			return;

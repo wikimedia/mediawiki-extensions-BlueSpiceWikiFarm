@@ -490,6 +490,8 @@ class Dispatcher {
 			'apibase' => $shared->getUrl( $this->config ) . '/api.php',
 			'hashLevels' => 2,
 			'directory' => null,
+			'descBaseUrl' => $shared->getUrl( $this->config ) . '/wiki/File:',
+			'fetchDescription' => true,
 		];
 		$foreignUploadTargets = $GLOBALS['wgForeignUploadTargets'] ?? [];
 		if ( !in_array( 'farmsharedresources', $foreignUploadTargets, true ) ) {
@@ -501,6 +503,7 @@ class Dispatcher {
 		$GLOBALS['wgSharedUploadDBschema'] = $shared->getDbSchemaName();
 		$GLOBALS['wgSharedUploadDirectory'] = $shared->getVault( $this->config ) . '/images';
 		$GLOBALS['wgSharedUploadPath'] = $shared->getUrl( $this->config ) . '/img_auth.php';
+		$GLOBALS['wgRepositoryBaseUrl'] = $shared->getUrl( $this->config ) . '/wiki/File:';
 	}
 
 }
