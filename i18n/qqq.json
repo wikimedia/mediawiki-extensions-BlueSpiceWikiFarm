@@ -281,6 +281,7 @@
 	"wikifarm-instances-grid-favourites-label-remove": "Button label to remove wiki from favorites",
 	"wikifarm-instances-favourite-notification-add": "Notification message\nParameters:\n* - $1 name of wiki",
 	"wikifarm-instances-favourite-notification-remove": "Notification message\nParameters:\n* - $1 name of wiki",
+	"wikifarm-global-image-usage-heading": "Heading shown on shared file pages above cross-wiki usage entries.",
 	"wikifarm-global-label": "Badge label",
 	"wikifarm-access-tab-general-settings": "Tab label",
 	"wikifarm-access-tab-roles": "Tab label",
@@ -448,5 +449,7 @@
 	"wikifarm-config-main-instance-color-petrol": "Color name for #246B82 in the main wiki color selector.",
 	"wikifarm-config-main-instance-color-slate-gray": "Color name for #5D666E in the main wiki color selector.",
 	"wikifarm-config-main-instance-color-root-only": "Validation error when saving the main wiki color outside the main wiki.",
-	"wikifarm-config-main-instance-color-invalid": "Validation error for a color outside the supported palette."
+	"wikifarm-config-main-instance-color-invalid": "Validation error for a color outside the supported palette.",
+	"wikifarm-ve-shared-files-grid-title": "Title of the tab in VE's media dialog",
+	"wikifarm-shared-resources-filelist-banner": "Banner text for the shared resources file list.\n$1 - full URL of the shared resources wiki"
 }

@@ -19,6 +19,7 @@ use MediaWiki\Extension\TemplateData\Api\ApiTemplateData;
 use MediaWiki\Extension\TemplateStyles\Hooks as TemplateStylesHooks;
 use MediaWiki\Hook\BeforeParserFetchTemplateRevisionRecordHook;
 use MediaWiki\Hook\EditFormPreloadTextHook;
+use MediaWiki\Hook\GetLocalURLHook;
 use MediaWiki\Hook\ParserBeforeInternalParseHook;
 use MediaWiki\Hook\SkinTemplateNavigation__UniversalHook;
 use MediaWiki\Linker\LinkTarget;
@@ -35,6 +36,8 @@ use MediaWiki\Title\NamespaceInfo;
 use MediaWiki\Title\Title;
 use MediaWiki\Title\TitleFactory;
 use MediaWiki\User\User;
+use MediaWiki\User\UserIdentity;
+use OOUI\HtmlSnippet;
 use OOUI\MessageWidget;
 
 class HandleSharedResources implements
@@ -46,7 +49,8 @@ class HandleSharedResources implements
 	BlueSpiceDiscoveryTemplateDataProviderAfterInit,
 	BeforePageDisplayHook,
 	APIAfterExecuteHook,
-	EditFormPreloadTextHook
+	EditFormPreloadTextHook,
+	GetLocalURLHook
 {
 
 	/** @var array */
@@ -80,6 +84,8 @@ class HandleSharedResources implements
 	}
 
 	/**
+	 * If template doesn't exist locally, try to get it from a shared resources wiki.
+	 *
 	 * @inheritDoc
 	 */
 	public function onBeforeParserFetchTemplateRevisionRecord(
@@ -89,10 +95,7 @@ class HandleSharedResources implements
 			// No shared instance configured, bail out
 			return;
 		}
-		if (
-			!$this->farmConfig->get( 'useSharedResources' ) ||
-			FARMER_CALLED_INSTANCE === $this->farmConfig->get( 'sharedResourcesWikiPath' )
-		) {
+		if ( $this->sharedInstance->getPath() === FARMER_CALLED_INSTANCE ) {
 			return;
 		}
 		if ( $title->getNamespace() !== NS_TEMPLATE ) {
@@ -101,6 +104,12 @@ class HandleSharedResources implements
 		$targetTitle = $this->titleFactory->castFromLinkTarget( $title );
 		if ( $targetTitle->exists() ) {
 			// Template exists locally, bail out
+			return;
+		}
+		if ( !$this->accessStore->userHasRoleOnInstance(
+			RequestContext::getMain()->getUser(), IAccessStore::ROLE_READER, $this->sharedInstance
+		) ) {
+			// User doesn't have access to shared resources wiki, bail out
 			return;
 		}
 		// Try to get a template revision from a shared resources wiki
@@ -136,14 +145,17 @@ class HandleSharedResources implements
 		}
 	}
 
+	/**
+	 * Load template styles from shared resources wiki
+	 *
+	 * @param ParserOptions $options
+	 * @return void
+	 */
 	private function registerSharedTemplateStylesRevisionCallback( ParserOptions $options ): void {
 		if ( !$this->sharedInstance ) {
 			return;
 		}
-		if (
-			!$this->farmConfig->get( 'useSharedResources' ) ||
-			FARMER_CALLED_INSTANCE === $this->farmConfig->get( 'sharedResourcesWikiPath' )
-		) {
+		if ( $this->sharedInstance->getPath() === FARMER_CALLED_INSTANCE ) {
 			return;
 		}
 
@@ -192,6 +204,9 @@ class HandleSharedResources implements
 			// No shared instance configured, bail out
 			return;
 		}
+		if ( $this->sharedInstance->getPath() === FARMER_CALLED_INSTANCE ) {
+			return;
+		}
 		if ( $this->existsOnShared( $sktemplate->getTitle(), $this->sharedInstance ) ) {
 			return;
 		}
@@ -212,20 +227,97 @@ class HandleSharedResources implements
 	 * @inheritDoc
 	 */
 	public function onBeforePageDisplay( $out, $skin ): void {
-		if ( !$this->isPromotable( $out->getTitle() ) ) {
+		$shared = $this->getSharedInstance();
+		if ( !$shared ) {
+			return;
+		}
+		if ( $shared->getPath() === FARMER_CALLED_INSTANCE ) {
+			return;
+		}
+		if ( $this->isSharedResource( $out->getTitle(), $skin->getUser() ) ) {
+			// Add notice that this page exists on shared resources wiki
+			$out->enableOOUI();
+			$out->prependHTML( ( new MessageWidget( [
+				'label' => $out->msg( 'wikifarm-shared-resources-exists-on-shared' ),
+			] ) )->toString() );
+		}
+
+		if ( $out->getTitle() && $out->getTitle()->isSpecial( 'EnhancedFilelist' ) ) {
+			// Add link to shared FileList when visiting local FileList
+			$instance = FARMER_CALLED_INSTANCE_OBJECT;
+			$backTo =
+				$instance->getInterwiki() . ':' .
+				$this->namespaceInfo->getCanonicalName( NS_SPECIAL ) . ':' .
+				$out->getTitle()->getDBkey();
+			$targetTitle = $this->titleFactory->newFromText(
+				$shared->getInterwiki() . ':' .
+				$this->namespaceInfo->getCanonicalName( NS_SPECIAL ) . ':' .
+				$out->getTitle()->getDBkey()
+			);
+
+			$banner = new MessageWidget( [
+				'label' => new HtmlSnippet( $out->msg( 'wikifarm-shared-resources-filelist-banner' )->params(
+					$targetTitle->getFullURL( [ 'backTo' => $backTo ] )
+				)->parse() ),
+			] );
+			$banner->setAttributes( [ 'style' => 'margin-bottom: 1em;' ] );
+			$out->prependHTML( $banner->toString() );
+		}
+	}
+
+	/**
+	 * If ContextMenu is being opened of a shared resource, replace the title, so it links correctly
+	 *
+	 * @param Title|null &$title
+	 */
+	public function onBsContextMenuGetTitle( ?Title &$title ): void {
+		$shared = $this->getSharedInstance();
+		if ( !$shared ) {
+			return;
+		}
+		if ( $shared->getPath() === FARMER_CALLED_INSTANCE ) {
+			return;
+		}
+		if ( $this->isSharedResource( $title, RequestContext::getMain()->getUser(), preferLocal: true ) ) {
+			// If this is a shared resource, replace the title
+			$title = $this->titleFactory->newFromText( $shared->getInterwiki() . ':' . $title->getPrefixedDBkey() );
+		}
+	}
+
+	/**
+	 * Append backTo link to each link to the shared resources wiki
+	 * @param array &$items
+	 * @param Title $title
+	 * @param Title|null $contextTitle
+	 * @return void
+	 */
+	public function onBsContextMenuGetItems( array &$items, Title $title, ?Title $contextTitle ): void {
+		if ( !$contextTitle || !$title->getInterwiki() ) {
 			return;
 		}
 		$shared = $this->getSharedInstance();
 		if ( !$shared ) {
 			return;
 		}
-		if ( !$this->existsOnShared( $out->getTitle(), $shared ) ) {
+		if ( $shared->getPath() === FARMER_CALLED_INSTANCE ) {
 			return;
 		}
-		$out->enableOOUI();
-		$out->prependHTML( ( new MessageWidget( [
-			'label' => $out->msg( 'wikifarm-shared-resources-exists-on-shared' ),
-		] ) )->toString() );
+		foreach ( $items as &$item ) {
+			if ( !isset( $item['href'] ) ) {
+				continue;
+			}
+			if ( $title->getInterwiki() !== $shared->getInterwiki() ) {
+				return;
+			}
+			$currentInstance = FARMER_CALLED_INSTANCE_OBJECT;
+			// This is a link to `-shared`
+			if ( $contextTitle && !$contextTitle->getInterwiki() ) {
+				$item['href'] = wfAppendQuery(
+					$item['href'],
+					[ 'backTo' => $currentInstance->getInterwiki() . ':' . $contextTitle->getPrefixedDBkey() ]
+				);
+			}
+		}
 	}
 
 	/**
@@ -277,6 +369,56 @@ class HandleSharedResources implements
 	}
 
 	/**
+	 * @inheritDoc
+	 */
+	public function onGetLocalURL( $title, &$url, $query ) {
+		$shared = $this->getSharedInstance();
+		if ( !$shared ) {
+			return;
+		}
+		if ( $shared->getPath() === FARMER_CALLED_INSTANCE ) {
+			return;
+		}
+		if ( is_array( $query ) && isset( $query['backTo'] ) ) {
+			return;
+		}
+
+		if ( MW_ENTRY_POINT !== 'index' ) {
+			// Context title is likely not correct anyways
+			return;
+		}
+		// If a local file title resolves from shared resources, rewrite URL to shared wiki.
+		if (
+			$title->getNamespace() === NS_FILE &&
+			$title->getInterwiki() === '' &&
+			$this->isSharedResource( $title, RequestContext::getMain()->getUser(), preferLocal: true )
+		) {
+			// Convert local resource links to shared, if target is appropriate
+			$sharedTitle = $this->titleFactory->newFromText(
+				$shared->getInterwiki() . ':' . $title->getPrefixedDBkey()
+			);
+			if ( $sharedTitle ) {
+				$url = $sharedTitle->getLocalURL( $query );
+			}
+		}
+
+		$contextTitle = RequestContext::getMain()->getTitle();
+		$currentInstance = FARMER_CALLED_INSTANCE_OBJECT;
+
+		if ( $title->getInterwiki() !== $shared->getInterwiki() ) {
+			return;
+		}
+		// This is a link to `-shared`
+		if ( $contextTitle && !$contextTitle->getInterwiki() ) {
+			// Append backTo link to URL to shared resources wiki
+			$url = wfAppendQuery(
+				$url,
+				[ 'backTo' => $currentInstance->getInterwiki() . ':' . $contextTitle->getPrefixedDBkey() ]
+			);
+		}
+	}
+
+	/**
 	 * Get template data for a template that exists on shared resources wiki
 	 * and inject it as if template existed locally
 	 * @param ApiTemplateData $module
@@ -309,7 +451,10 @@ class HandleSharedResources implements
 	 * @return void
 	 */
 	private function handleImageInfo( ApiQuery $module ) {
-		if ( FARMER_CALLED_INSTANCE !== $this->farmConfig->get( 'sharedResourcesWikiPath' ) ) {
+		if ( !$this->sharedInstance ) {
+			return;
+		}
+		if ( $this->sharedInstance->getPath() === FARMER_CALLED_INSTANCE ) {
 			return;
 		}
 		$fileCanonical = $this->namespaceInfo->getCanonicalName( NS_FILE );
@@ -329,6 +474,31 @@ class HandleSharedResources implements
 			$result->removeValue( [ 'query', 'pages', $index ], 'title' );
 			$result->addValue( [ 'query', 'pages', $index ], 'title', $fileCanonical . ':' . $title->getDBkey() );
 		}
+	}
+
+	/**
+	 * Check if this title can be used from a shared resources wiki.
+	 *
+	 * @param Title|null $title
+	 * @param UserIdentity $user
+	 * @param bool $preferLocal
+	 * @return bool
+	 */
+	private function isSharedResource( ?Title $title, UserIdentity $user, bool $preferLocal = false ): bool {
+		if ( !$title ) {
+			return false;
+		}
+		if ( $title->getNamespace() !== NS_TEMPLATE && $title->getNamespace() !== NS_FILE ) {
+			return false;
+		}
+		if ( $title->getInterwiki() ) {
+			return false;
+		}
+		if ( $preferLocal && $title->exists() ) {
+			return false;
+		}
+		return $this->accessStore->userHasRoleOnInstance( $user, IAccessStore::ROLE_READER, $this->sharedInstance ) &&
+			$this->existsOnShared( $title, $this->sharedInstance );
 	}
 
 	/**

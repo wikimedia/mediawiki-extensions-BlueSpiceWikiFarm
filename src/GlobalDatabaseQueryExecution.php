@@ -9,7 +9,7 @@ use MediaWiki\MediaWikiServices;
 use MediaWiki\Title\Title;
 use Psr\Log\LoggerInterface;
 use Throwable;
-use Wikimedia\Rdbms\Database;
+use Wikimedia\Rdbms\IDatabase;
 use Wikimedia\Rdbms\ILoadBalancer;
 
 /**
@@ -38,7 +38,7 @@ class GlobalDatabaseQueryExecution {
 	private $isSharingUsers;
 	/** @var InstanceEntity[]|null */
 	private $instances = null;
-	/** @var Database[]|null */
+	/** @var IDatabase[]|null */
 	private $instanceDatabases = null;
 
 	/**

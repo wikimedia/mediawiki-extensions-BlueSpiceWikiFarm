@@ -79,6 +79,10 @@ class RunDatabaseUpdates implements LoadExtensionSchemaUpdatesHook {
 			'wiki_access_levels',
 			"$dir/db/$dbType/wiki_access_levels.sql"
 		);
+		$updater->addExtensionTable(
+			'wiki_farm_global_image_usage',
+			"$dir/db/$dbType/wiki_farm_global_image_usage.sql"
+		);
 
 		$updater->addPostDatabaseUpdateMaintenance( PromoteRootCreator::class );
 		$updater->addPostDatabaseUpdateMaintenance( CreateSystemInstances::class );
