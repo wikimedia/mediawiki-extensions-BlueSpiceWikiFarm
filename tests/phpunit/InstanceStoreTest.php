@@ -33,6 +33,9 @@ class InstanceStoreTest extends TestCase {
 		$dbMock = $this->createMock( Database::class );
 		$dbMock->expects( $this->once() )->method( $expected['method'] )->with( ...$expected['data'] );
 		$dbMock->method( 'tableExists' )->willReturn( true );
+		$dbMock->method( 'timestamp' )->willReturnCallback( static function ( $value ) {
+			return $value;
+		} );
 
 		$queryResMock = $queryRes ? new FakeResultWrapper( [
 			(object)$entity->dbSerialize()

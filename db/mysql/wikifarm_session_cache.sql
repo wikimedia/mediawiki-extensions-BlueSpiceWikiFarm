@@ -8,6 +8,6 @@ CREATE TABLE /*_*/wikifarm_session_cache (
   exptime BINARY(14) NOT NULL,
   modtoken VARCHAR(17) DEFAULT '00000000000000000' NOT NULL,
   flags INT UNSIGNED DEFAULT NULL,
-  INDEX exptime (exptime),
+  INDEX wikifarm_session_cache_exptime (exptime),
   PRIMARY KEY(keyname)
 ) /*$wgDBTableOptions*/;

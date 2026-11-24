@@ -30,7 +30,7 @@
 			}
 		],
 		"indexes": [
-			{ "name": "exptime", "columns": [ "exptime" ], "unique": false }
+			{ "name": "wikifarm_session_cache_exptime", "columns": [ "exptime" ], "unique": false }
 		],
 		"pk": [ "keyname" ]
 	}

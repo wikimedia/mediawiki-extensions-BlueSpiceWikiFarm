@@ -5,8 +5,10 @@
 CREATE TABLE /*_*/wiki_access_levels (
   wal_instance VARCHAR(16) NOT NULL,
   wal_instance_path VARCHAR(255) NOT NULL,
-  wal_level VARBINARY(32) NOT NULL,
-  PRIMARY KEY(wal_instance),
-  UNIQUE INDEX wal_instance_path (wal_instance_path),
-  INDEX wal_level (wal_level)
-) /*$wgDBTableOptions*/;
+  wal_level BLOB NOT NULL,
+  PRIMARY KEY(wal_instance)
+);
+
+CREATE UNIQUE INDEX wal_instance_path ON /*_*/wiki_access_levels (wal_instance_path);
+
+CREATE INDEX wal_level ON /*_*/wiki_access_levels (wal_level);

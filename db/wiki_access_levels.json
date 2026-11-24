@@ -21,7 +21,7 @@
 		],
 		"indexes": [
 			{ "name": "wal_instance_path", "columns": [ "wal_instance_path" ], "unique": true },
-			{ "name": "wal_level", "columns": [ "wal_level" ] }
+			{ "name": "wal_level", "columns": [ "wal_level" ], "unique": false }
 		],
 		"pk": [ "wal_instance" ]
 	}
