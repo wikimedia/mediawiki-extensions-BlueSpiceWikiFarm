@@ -51,6 +51,9 @@ class DirectInstanceStore {
 			$this->load( $db );
 			$exists = isset( $this->instances[$instance->getId()] );
 			$serialized = $instance->dbSerialize();
+			// `dbSerialize` uses `TS_MW`, which is not valid for all database types (e.g. PostgreSQL)
+			$serialized['sfi_created'] = $db->timestamp( $serialized['sfi_created'] );
+			$serialized['sfi_touched'] = $db->timestamp( $serialized['sfi_touched'] );
 			if ( $exists ) {
 				unset( $serialized['sfi_id'] );
 				$db->update(
@@ -289,8 +292,8 @@ class DirectInstanceStore {
 			$object->sfi_id,
 			$object->sfi_path,
 			$object->sfi_display_name,
-			DateTime::createFromFormat( 'YmdHis', $object->sfi_created ),
-			DateTime::createFromFormat( 'YmdHis', $object->sfi_touched ),
+			DateTime::createFromFormat( 'YmdHis', wfTimestamp( TS_MW, $object->sfi_created ) ),
+			DateTime::createFromFormat( 'YmdHis', wfTimestamp( TS_MW, $object->sfi_touched ) ),
 			$object->sfi_status,
 			$object->sfi_database,
 			$object->sfi_db_prefix,
@@ -362,7 +365,7 @@ class DirectInstanceStore {
 				'sfp_instance' => $instanceId,
 				'sfp_pid' => $pid,
 				'sfp_type' => $type,
-				'sfp_started' => wfTimestamp( TS_MW ),
+				'sfp_started' => $db->timestamp(),
 			],
 			__METHOD__
 		);

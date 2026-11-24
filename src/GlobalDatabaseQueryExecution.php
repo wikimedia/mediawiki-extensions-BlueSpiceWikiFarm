@@ -251,7 +251,7 @@ class GlobalDatabaseQueryExecution {
 							'password' => $this->farmConfig->get( 'managementDBpassword' ),
 							'tablePrefix' => $instance->getDbPrefix(),
 							'dbname' => $instance->getDbName()
-						]
+						] + ManagementDatabaseFactory::getTypeSpecificParams( $managementDb->getType() )
 					);
 					if ( $db ) {
 						$this->instances[$instance->getPath()] = $instance;

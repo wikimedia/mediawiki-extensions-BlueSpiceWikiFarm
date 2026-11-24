@@ -11,4 +11,4 @@ CREATE TABLE wikifarm_session_cache (
   PRIMARY KEY(keyname)
 );
 
-CREATE INDEX exptime ON wikifarm_session_cache (exptime);
+CREATE INDEX wikifarm_session_cache_exptime ON wikifarm_session_cache (exptime);

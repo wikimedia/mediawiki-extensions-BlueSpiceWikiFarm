@@ -61,15 +61,29 @@ class ManagementDatabaseFactory {
 	 * @return Database
 	 */
 	private function createDatabaseConnection( string $name, string $prefix ): IDatabase {
-		return ( new DatabaseFactory() )->create(
-			$this->config->get( 'managementDBtype' ), [
-				'host' => $this->config->get( 'managementDBserver' ),
-				'user' => $this->config->get( 'managementDBuser' ),
-				'password' => $this->config->get( 'managementDBpassword' ),
-				'tablePrefix' => $prefix,
-				'dbname' => $name,
-			]
-		);
+		$type = $this->config->get( 'managementDBtype' );
+		return ( new DatabaseFactory() )->create( $type, [
+			'host' => $this->config->get( 'managementDBserver' ),
+			'user' => $this->config->get( 'managementDBuser' ),
+			'password' => $this->config->get( 'managementDBpassword' ),
+			'tablePrefix' => $prefix,
+			'dbname' => $name,
+		] + static::getTypeSpecificParams( $type ) );
+	}
+
+	/**
+	 * Additional parameters for `DatabaseFactory::create`, required by some database types.
+	 * Without a schema, a PostgreSQL connection would use the default `search_path` ("public")
+	 * instead of the schema of the MediaWiki tables (`$wgDBmwschema`)
+	 *
+	 * @param string $type
+	 * @return array
+	 */
+	public static function getTypeSpecificParams( string $type ): array {
+		if ( $type === 'postgres' ) {
+			return [ 'schema' => $GLOBALS['wgDBmwschema'] ?? null ];
+		}
+		return [];
 	}
 
 	/**

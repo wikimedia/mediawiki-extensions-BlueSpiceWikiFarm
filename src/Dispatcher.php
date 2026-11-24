@@ -104,6 +104,7 @@ class Dispatcher {
 	public function afterConfiguration() {
 		$this->setupSharedUserSessionsIfEnabled();
 		$this->maybeSetupSharedResources();
+		$this->unsetSharedDBIfOwnDatabase();
 
 		// Must be executed _after_ all calls to `wfLoadExtension/s` and `wfLoadSkin/s`
 		// Must no use `\Hooks::register`, as it would initialize MediaWikiServices and
@@ -113,6 +114,26 @@ class Dispatcher {
 			// Init WikiFarmMap
 			MediaWikiServices::getInstance()->getService( 'BlueSpiceWikiFarm.WikiMap' );
 		};
+	}
+
+	/**
+	 * The wiki that holds the shared tables (usually the root wiki) must not use `$wgSharedDB`
+	 * itself. The tables are local anyway, but `$wgSharedDB` makes MediaWiki use fully qualified
+	 * table names ("db.schema.table"), which break the schema introspection of PostgreSQL
+	 * (e.g. `IDatabase::fieldExists` during `update.php`)
+	 *
+	 * @return void
+	 */
+	private function unsetSharedDBIfOwnDatabase() {
+		if ( !isset( $GLOBALS['wgSharedDB'] ) ) {
+			return;
+		}
+		if (
+			$GLOBALS['wgSharedDB'] === $GLOBALS['wgDBname'] &&
+			( $GLOBALS['wgSharedPrefix'] ?? '' ) === ( $GLOBALS['wgDBprefix'] ?? '' )
+		) {
+			$GLOBALS['wgSharedDB'] = null;
+		}
 	}
 
 	private function onSetupAfterCache() {
