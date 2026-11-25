@@ -7,8 +7,9 @@
 	content: '\2022';
 }
 
-li.instance-root-home a {
+li.instance-root-home.breadcrumb-item.root-node a {
 	font-size: 1rem;
+	padding: 4px 8px 2px;
 }
 
 .breadcrumb-item + .breadcrumb-item::before {
@@ -16,5 +17,5 @@ li.instance-root-home a {
 }
 
 li.instance-root-home + li.root-node {
-	padding-left: 0.2rem;
+	padding-left: 8px;
 }
