@@ -265,12 +265,22 @@ class Setup {
 			'user',
 			'user_autocreate_serial',
 			'user_groups',
+			'user_former_groups',
 			'block',
 			'block_target',
+			'bot_passwords',
 			'wiki_team_roles',
 			'wiki_access_levels',
+			'wikifarm_groups',
 			'user_properties',
 			'uto_usertasks',
+			// Tables of other extensions that map external identities or credentials to a `user_id`.
+			// They must always be shared together with `user`, otherwise the mapping differs per instance.
+			// Listing them is harmless if the extension is not installed.
+			// Extension:OpenIDConnect
+			'openid_connect',
+			// Extension:OATHAuth (2FA)
+			'oathauth_devices',
 		];
 
 		if ( $connection->tableExists( 'wikifarm_session_cache', __METHOD__ ) ) {
@@ -278,7 +288,9 @@ class Setup {
 		}
 		$connection->close( __METHOD__ );
 
-		$GLOBALS['wgSharedTables'] = array_merge( $GLOBALS['wgSharedTables'] ?? [], $sharedTables );
+		$GLOBALS['wgSharedTables'] = array_values( array_unique(
+			array_merge( $GLOBALS['wgSharedTables'] ?? [], $sharedTables )
+		) );
 	}
 
 	/**
