@@ -126,6 +126,8 @@ class HandleAccessScreensTest extends TestCase {
 		$GLOBALS['wgWikiFarmConfigInternal'] = new HashConfig( [
 			'globalServer' => 'http://wiki.example',
 			'basePath' => '/farm',
+			'shareUsers' => true,
+			'shareUserSessions' => true,
 		] );
 		$hook = new HandleAccessScreens( $store, $permissions );
 
