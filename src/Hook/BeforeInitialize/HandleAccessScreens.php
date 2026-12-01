@@ -14,7 +14,7 @@ use MediaWiki\Config\Config;
 use MediaWiki\Hook\BeforeInitializeHook;
 use MediaWiki\Permissions\PermissionManager;
 use MediaWiki\Request\WebRequest;
-use SpecialPage;
+use MediaWiki\SpecialPage\SpecialPage;
 
 /**
  * Replaces the generic MediaWiki "Permission error" (Special:Badtitle) page with a
