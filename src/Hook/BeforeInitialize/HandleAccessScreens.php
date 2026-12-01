@@ -108,7 +108,7 @@ class HandleAccessScreens implements BeforeInitializeHook {
 	 */
 	protected function getLoginUrl( $title, array $query ): string {
 		$config = $GLOBALS['wgWikiFarmConfigInternal'] ?? null;
-		if ( !( $config instanceof Config ) ) {
+		if ( !( $config instanceof Config ) || !$config->get( 'shareUsers' ) || !$config->get( 'shareUserSessions' ) ) {
 			return SpecialPage::getSafeTitleFor( 'UserLogin' )->getFullURL();
 		}
 		$rootUrl = ( new RootInstanceEntity() )->getUrl( $config );
