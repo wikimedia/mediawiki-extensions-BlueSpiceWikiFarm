@@ -415,5 +415,6 @@
 	"wikifarm-create-instance-menu-title": "Ikhtiyaarro abuuris oo dheeraad ah",
 	"wikifarm-import-warning-package-schema-version-mismatch": "Xirmada soo dejintu waxay ka kooban tahay qaab dhismeed kayd xogeed oo ka cusub nooca hadda ee wiki-ga. Tani waxay sababi kartaa dhibaatooyin marka xogta la soo dejinayo.",
 	"wikifarm-import-warning-package-schema-version-missing": "Xirmada soo dejintu kuma jirto nooca qaab dhismeedka kaydka xogta. Hubi in xirmadu la jaanqaadayso nooca hadda ee wiki-ga.",
-	"wikifarm-import-warning-package-schema-version-local-missing": "Wiki-ga hadda ma laha nooca qaab-dhismeedka kaydka xogta. Hubi in xirmadu la jaanqaadayso nooca hadda ee wiki-ga."
+	"wikifarm-import-warning-package-schema-version-local-missing": "Wiki-ga hadda ma laha nooca qaab-dhismeedka kaydka xogta. Hubi in xirmadu la jaanqaadayso nooca hadda ee wiki-ga.",
+	"wikifarm-action-cloneaccess-description": "Nuqul ka samee xeerarka gelitaanka"
 }

@@ -44,5 +44,7 @@
 	"wikifarm-action-importimages-description": "Uvažanje datotek",
 	"wikifarm-import-success": "Viki uvoz je uspešno zaključen! Viki lahko obiščete z uporabo spodnje povezave",
 	"wikifarm-import-warning-package-schema-version-mismatch": "Uvozni paket vsebuje shemo podatkovne zbirke, ki je novejša od trenutne različice vikija. To lahko povzroči težave pri uvozu podatkov.",
-	"wikifarm-import-warning-package-schema-version-local-missing": "Trenutni viki ne vsebuje različice sheme podatkovne zbirke. Prepričajte se, da je paket združljiv s trenutno različico vikija."
+	"wikifarm-import-warning-package-schema-version-local-missing": "Trenutni viki ne vsebuje različice sheme podatkovne zbirke. Prepričajte se, da je paket združljiv s trenutno različico vikija.",
+	"wikifarm-gettingstarted-content-galaxy-access-instructions": "Nato določite, kdo lahko bere, ureja ali odobrava strani v vikijih.\n\n# V zgornji vrstici kliknite gumb »{{Icon|bi bi-gear|||}}« '''Viki dejanja'''\" (simbol zobnika).\n# V skupini Administracija izberite »Upravljanje dostopa«.\n# Preglejte nastavitev Splošno: kdo si lahko ogleda in ureja viki?\n# Preklopite na zavihek »Vloge«.\n# Kliknite »Dodaj dodelitev vloge«.\n# Izberite skupino ali uporabnika in mu dodelite vlogo za ta viki.",
+	"wikifarm-action-cloneaccess-description": "Provila dostopa za kloniranje"
 }
