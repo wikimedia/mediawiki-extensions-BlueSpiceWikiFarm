@@ -37,11 +37,6 @@ class CopyUser extends InstanceAwareStep {
 	 * @throws Exception
 	 */
 	public function execute( $data = [] ): array {
-		$sharedTables = $this->config->get( 'SharedTables' ) ?? [];
-		$sharedDb = $this->config->get( 'SharedDB' ) ?? null;
-		if ( !$sharedDb ) {
-			$sharedTables = [];
-		}
 		$instanceDb = $this->getInstanceManager()->getDatabaseConnectionForInstance( $this->getInstance() );
 		if ( !$instanceDb ) {
 			$this->getInstanceManager()->getLogger()->error( 'Could not get database connection for instance {path}', [
