@@ -42,6 +42,7 @@ class CreateManifest extends ExportStep implements InterruptingProcessStep {
 	 */
 	protected function runStep(): void {
 		$instance = $this->getInstance( $this->instanceManager, $this->instanceId );
+		$dbType = strtolower( (string)$this->instanceManager->getFarmConfig()->get( 'dbType' ) );
 
 		$config = $this->censorConfig( $instance->getConfig() );
 		$instanceData = [
@@ -50,8 +51,10 @@ class CreateManifest extends ExportStep implements InterruptingProcessStep {
 			'name' => $instance->getDisplayName(),
 			'meta' => $instance->getMetadata(),
 			'config' => $config,
+			'dbtype' => $dbType,
 			'dbname' => $instance->getDbName(),
 			'dbprefix' => $instance->getDbPrefix(),
+			'dbschema' => $instance->getDbSchemaName(),
 		];
 
 		$manifestFiles = $this->getManifestFiles();
@@ -61,8 +64,8 @@ class CreateManifest extends ExportStep implements InterruptingProcessStep {
 				path: $manifestFile['path'] ?
 					$this->getExportDirectory() . '/' . $manifestFile['path'] : $this->getExportDirectory()
 			);
-			$content = $file ? file_get_contents( $file->getPath() ) : false;
-			if ( !$file || $content === false ) {
+			$checksum = $file ? md5_file( $file->getPath() ) : false;
+			if ( !$file || $checksum === false ) {
 				$this->logger->error( 'CreateManifest: Failed to retrieve required file', [
 					'instanceId' => $this->getInstanceId(),
 					'file' => $manifestFile['file'],
@@ -70,8 +73,6 @@ class CreateManifest extends ExportStep implements InterruptingProcessStep {
 				] );
 				throw new RuntimeException( Message::newFromKey( 'wikifarm-export-error-verify-file-failed' )->text() );
 			}
-
-			$checksum = md5( $content );
 			$manifestFile['checksum'] = $checksum;
 		}
 

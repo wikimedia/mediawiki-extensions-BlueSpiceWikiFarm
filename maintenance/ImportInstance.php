@@ -16,6 +16,7 @@ class ImportInstance extends Maintenance {
 		parent::__construct();
 
 		$this->addOption( 'packageFile', 'Package name. This package must exist in _import directory', required: true, withArg: true );
+		$this->addOption( 'userName', 'Optional user name to run copy-user step for', required: false, withArg: true );
 	}
 
 	public function execute() {
@@ -24,7 +25,7 @@ class ImportInstance extends Maintenance {
 			return;
 		}
 
-		$importerFactory = new ImporterFactory();
+		$importerFactory = new ImporterFactory( $this->getOption( 'userName', null ) );
 
 		$executor = new StepExecutor(
 			$this->getServiceContainer()->getObjectFactory()

@@ -3,6 +3,7 @@
 namespace BlueSpice\WikiFarm\Import;
 
 use BlueSpice\WikiFarm\Import\Step\Cleanup;
+use BlueSpice\WikiFarm\Import\Step\CopyImportUser;
 use BlueSpice\WikiFarm\Import\Step\CreateDatabase;
 use BlueSpice\WikiFarm\Import\Step\CreateInstance;
 use BlueSpice\WikiFarm\Import\Step\ImportDatabaseData;
@@ -13,13 +14,18 @@ use BlueSpice\WikiFarm\Import\Step\ValidatePackage;
 use MWStake\MediaWiki\Component\ProcessManager\ManagedProcess;
 
 class ImporterFactory {
+	/**
+	 * @param string|null $userName
+	 */
+	public function __construct( private readonly ?string $userName = null ) {
+	}
 
 	/**
 	 * @param string $packageName
 	 * @return array[]
 	 */
 	public function getSteps( string $packageName ): array {
-		return [
+		$steps = [
 			'verify-package' => [
 				'class' => ValidatePackage::class,
 				'services' => [
@@ -90,6 +96,32 @@ class ImporterFactory {
 				'args' => [ 'BlueSpiceWikiFarm.Import', $packageName ]
 			]
 		];
+
+		if ( $this->userName ) {
+			$steps = array_merge(
+				array_slice( $steps, 0, 4, true ),
+				[
+					'copy-user' => [
+						'class' => CopyImportUser::class,
+						'services' => [
+							'BlueSpiceWikiFarm.InstanceManager',
+							'DBLoadBalancer',
+							'BlueSpiceWikiFarm.AccessControlStore',
+							'UserFactory',
+							'BlueSpiceWikiFarm.InstanceGroupCreator',
+							'UserGroupManager',
+							'MWStake.StorageUtilities',
+							'FormatterFactory',
+							'ContentLanguage'
+						],
+						'args' => [ 'BlueSpiceWikiFarm.Import', $this->userName ]
+					],
+				],
+				array_slice( $steps, 4, null, true )
+			);
+		}
+
+		return $steps;
 	}
 
 	/**

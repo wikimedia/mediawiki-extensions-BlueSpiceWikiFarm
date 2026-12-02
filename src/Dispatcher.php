@@ -104,7 +104,6 @@ class Dispatcher {
 	public function afterConfiguration() {
 		$this->setupSharedUserSessionsIfEnabled();
 		$this->maybeSetupSharedResources();
-		$this->unsetSharedDBIfOwnDatabase();
 
 		// Must be executed _after_ all calls to `wfLoadExtension/s` and `wfLoadSkin/s`
 		// Must no use `\Hooks::register`, as it would initialize MediaWikiServices and
@@ -114,26 +113,6 @@ class Dispatcher {
 			// Init WikiFarmMap
 			MediaWikiServices::getInstance()->getService( 'BlueSpiceWikiFarm.WikiMap' );
 		};
-	}
-
-	/**
-	 * The wiki that holds the shared tables (usually the root wiki) must not use `$wgSharedDB`
-	 * itself. The tables are local anyway, but `$wgSharedDB` makes MediaWiki use fully qualified
-	 * table names ("db.schema.table"), which break the schema introspection of PostgreSQL
-	 * (e.g. `IDatabase::fieldExists` during `update.php`)
-	 *
-	 * @return void
-	 */
-	private function unsetSharedDBIfOwnDatabase() {
-		if ( !isset( $GLOBALS['wgSharedDB'] ) ) {
-			return;
-		}
-		if (
-			$GLOBALS['wgSharedDB'] === $GLOBALS['wgDBname'] &&
-			( $GLOBALS['wgSharedPrefix'] ?? '' ) === ( $GLOBALS['wgDBprefix'] ?? '' )
-		) {
-			$GLOBALS['wgSharedDB'] = null;
-		}
 	}
 
 	private function onSetupAfterCache() {
@@ -266,11 +245,15 @@ class Dispatcher {
 		$GLOBALS['wgCacheDirectory'] = "$this->instanceVaultPathname/cache";
 		$GLOBALS['wgArticlePath'] = "$scriptPath/wiki/$1";
 		$GLOBALS['wgCookiePath'] = "/{$this->instance->getPath()}";
-		$GLOBALS['wgCookiePrefix'] = "{$this->instance->getDbName()}{$this->instance->getDbPrefix()}";
+		$cookiePrefix = $this->instance->getDbPrefix();
+		$cookiePrefix .= $this->instance->getDbSchemaName() ?? '';
+		$cookiePrefix .= $this->instance->getDbPrefix();
+		$GLOBALS['wgCookiePrefix'] = $cookiePrefix;
 		$GLOBALS['wgSitename'] = $this->instance->getDisplayName();
 		$GLOBALS['wgScriptPath'] = $scriptPath;
 		$GLOBALS['wgDBname'] = $this->instance->getDbName();
 		$GLOBALS['wgDBprefix'] = $this->instance->getDbPrefix();
+		$GLOBALS['wgDBmwschema'] = $this->instance->getDbSchemaName();
 		// Will be set separately
 		$GLOBALS['wgWikiFarmAccessLevel'] = null;
 
@@ -515,6 +498,7 @@ class Dispatcher {
 		$GLOBALS['wgUseSharedUploads'] = true;
 		$GLOBALS['wgSharedUploadDBname'] = $shared->getDbName();
 		$GLOBALS['wgSharedUploadDBprefix'] = $shared->getDbPrefix();
+		$GLOBALS['wgSharedUploadDBschema'] = $shared->getDbSchemaName();
 		$GLOBALS['wgSharedUploadDirectory'] = $shared->getVault( $this->config ) . '/images';
 		$GLOBALS['wgSharedUploadPath'] = $shared->getUrl( $this->config ) . '/img_auth.php';
 	}

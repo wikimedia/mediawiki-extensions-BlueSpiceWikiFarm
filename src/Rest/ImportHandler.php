@@ -4,7 +4,9 @@ namespace BlueSpice\WikiFarm\Rest;
 
 use BlueSpice\WikiFarm\Import\ImporterFactory;
 use BlueSpice\WikiFarm\InstanceManager;
+use Exception;
 use MediaWiki\Config\Config;
+use MediaWiki\Context\RequestContext;
 use MediaWiki\Permissions\PermissionManager;
 use MediaWiki\Rest\HttpException;
 use MediaWiki\Rest\Response;
@@ -49,9 +51,22 @@ class ImportHandler extends RightManagementHandler {
 
 		$this->assertActorCan( 'wikifarm-managewiki' );
 		$packageName = $this->getValidatedParams()['packageName'];
+		$userName = $this->getCanonicalActorName();
 
-		$pid = $this->instanceManager->importInstance( $packageName, new ImporterFactory() );
+		$pid = $this->instanceManager->importInstance( $packageName, new ImporterFactory( $userName ) );
 
 		return $this->getResponseFactory()->createFromReturnValue( $pid );
+	}
+
+	/**
+	 * @return string
+	 * @throws Exception
+	 */
+	private function getCanonicalActorName(): string {
+		$actor = RequestContext::getMain()->getUser();
+		if ( !$actor || !$actor->isRegistered() ) {
+			throw new Exception( 'Invalid actor' );
+		}
+		return $actor->getName();
 	}
 }

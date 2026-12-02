@@ -45,6 +45,16 @@
 				"options": {}
 			},
 			{
+				"name": "sfi_database_type",
+				"type": "string",
+				"options": {}
+			},
+			{
+				"name": "sfi_database_schema",
+				"type": "string",
+				"options": {}
+			},
+			{
 				"name": "sfi_meta",
 				"type": "blob",
 				"options": {}
@@ -63,12 +73,19 @@
 				"name": "sfi_wiki_id",
 				"type": "string",
 				"options": { "length": 255 }
+			},
+			{
+				"name": "sfi_pinned",
+				"type": "integer",
+				"comment": "Whether this wiki instance is pinned (1) or not (0)",
+				"options": { "unsigned": true, "default": 0, "notnull": true }
 			}
 		],
 		"pk": [ "sfi_id" ],
 		"indexes": [
 			{ "name": "sfi_path", "columns": [ "sfi_path" ], "unique": true },
-			{ "name": "sfi_storage_index", "columns": [ "sfi_database", "sfi_db_prefix" ], "unique": true }
+			{ "name": "sfi_storage_index", "columns": [ "sfi_database", "sfi_db_prefix", "sfi_database_schema" ], "unique": true },
+			{ "name": "sfi_pinned", "columns": [ "sfi_pinned" ], "unique": false }
 		]
 	}
 ]

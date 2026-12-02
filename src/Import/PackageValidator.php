@@ -110,6 +110,7 @@ class PackageValidator {
 		$manifestData = json_decode( $manifestRaw, true, 512, JSON_THROW_ON_ERROR );
 
 		$this->verifyMainChecksum( $manifestData );
+		$this->verifyDatabaseTypeCompatibility( $manifestData );
 		$this->verifyManifestFiles( $manifestData, $extractDirectory );
 
 		$status = Status::newGood( [
@@ -335,6 +336,33 @@ class PackageValidator {
 				Message::newFromKey( 'wikifarm-import-warning-package-schema-version-mismatch' )
 			);
 		}
+	}
+
+	/**
+	 * @param array $manifestData
+	 * @return void
+	 */
+	private function verifyDatabaseTypeCompatibility( array $manifestData ): void {
+		$incomingDbType = $this->normalizeDbType( (string)( $manifestData['instanceData']['dbtype'] ?? '' ) );
+		$localDbType = $this->normalizeDbType( (string)$this->farmConfig->get( 'dbType' ) );
+
+		if ( $incomingDbType === '' || $incomingDbType !== $localDbType ) {
+			$this->newPackageValidationException(
+				'wikifarm-import-error-package-dbtype-mismatch',
+				[ $incomingDbType, $localDbType ]
+			);
+		}
+	}
+
+	/**
+	 * @param string $dbType
+	 * @return string
+	 */
+	private function normalizeDbType( string $dbType ): string {
+		return match ( strtolower( $dbType ) ) {
+			'postgresql' => 'postgres',
+			default => strtolower( $dbType ),
+		};
 	}
 
 }

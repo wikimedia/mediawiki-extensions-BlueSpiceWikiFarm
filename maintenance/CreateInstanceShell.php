@@ -42,8 +42,9 @@ class CreateInstanceShell extends Maintenance {
 				'path' => $instance->getPath(),
 				'dbName' => $instance->getDbName(),
 				'dbPrefix' => $instance->getDbPrefix(),
-				'vaultTarget' => $instance->getVault( $this->manager->getFarmConfig() )
-			] ) );
+				'vaultTarget' => $instance->getVault( $this->manager->getFarmConfig() ),
+				'dbSchemaName' => $instance->getDbSchemaName(),
+			], JSON_PRETTY_PRINT ) );
 			return;
 		}
 

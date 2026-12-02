@@ -10,9 +10,7 @@ use MediaWiki\Context\RequestContext;
 use MediaWiki\Exception\MWException;
 use MediaWiki\Languages\Data\Names;
 use MediaWiki\MediaWikiServices;
-use MediaWiki\WikiMap\WikiMap;
 use Wikimedia\LightweightObjectStore\ExpirationAwareness;
-use Wikimedia\Rdbms\DatabaseDomain;
 
 class Setup {
 
@@ -215,16 +213,6 @@ class Setup {
 	}
 
 	/**
-	 * @param string $dbName
-	 * @param string $dbPrefix
-	 * @return string
-	 */
-	public static function getWikiId( string $dbName, string $dbPrefix ): string {
-		$domain = new DatabaseDomain( $dbName, $GLOBALS['wgDBmwschema'], $dbPrefix );
-		return strtolower( WikiMap::getWikiIdFromDbDomain( $domain ) );
-	}
-
-	/**
 	 * @return void
 	 */
 	public static function setupContentTransfer() {
@@ -263,6 +251,7 @@ class Setup {
 		$connection = ( new ManagementDatabaseFactory( $farmConfig ) )->createSharedUserDatabaseConnection();
 		$GLOBALS['wgSharedDB'] = $connection->getDBname();
 		$GLOBALS['wgSharedPrefix'] = $connection->tablePrefix();
+		$GLOBALS['wgSharedSchema'] = $connection->dbSchema() ?? false;
 
 		$sharedTables = [
 			'actor',

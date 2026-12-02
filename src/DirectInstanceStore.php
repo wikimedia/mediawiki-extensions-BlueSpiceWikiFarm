@@ -57,6 +57,7 @@ class DirectInstanceStore {
 			// `dbSerialize` uses `TS_MW`, which is not valid for all database types (e.g. PostgreSQL)
 			$serialized['sfi_created'] = $db->timestamp( $serialized['sfi_created'] );
 			$serialized['sfi_touched'] = $db->timestamp( $serialized['sfi_touched'] );
+			$serialized['sfi_database_type'] = $db->getType();
 			if ( $exists ) {
 				unset( $serialized['sfi_id'] );
 				$db->update(
@@ -174,10 +175,11 @@ class DirectInstanceStore {
 		$config = $this->databaseFactory->getFarmConfig();
 		if ( $path === 'w' || $path === 'wiki' ) {
 			return new RootInstanceEntity(
-				$config->get( 'managementDBname' ) ?? '<root>',
-				$config->get( 'managementDBprefix' ) ?? '',
-				$config->get( 'rootInstanceWikiId' ) ?? '',
-				$this->rootColorLookup
+				dbName: $config->get( 'managementDBname' ) ?? '<root>',
+				dbPrefix: $config->get( 'managementDBprefix' ) ?? '',
+				wikiId: $config->get( 'rootInstanceWikiId' ) ?? '',
+				dbSchemaName: $config->get( 'managementDBmwschema' ) ?? null,
+				colorLookup: $this->rootColorLookup
 			);
 		}
 		return $this->getOne( [ 'sfi_path' => $path ] );
@@ -292,6 +294,9 @@ class DirectInstanceStore {
 			return null;
 		}
 
+		$dbType = $object->sfi_database_type ?? 'mysql';
+		$dbSchema = $dbType === 'postgres' ? $object->sfi_database_schema : null;
+
 		$args = [
 			$object->sfi_id,
 			$object->sfi_path,
@@ -301,6 +306,7 @@ class DirectInstanceStore {
 			$object->sfi_status,
 			$object->sfi_database,
 			$object->sfi_db_prefix,
+			$dbSchema,
 			json_decode( $object->sfi_meta, 1 ),
 			json_decode( $object->sfi_config, 1 ),
 			$object->sfi_wiki_id ?? '',

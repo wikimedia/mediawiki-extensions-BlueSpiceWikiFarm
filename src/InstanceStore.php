@@ -38,24 +38,36 @@ class InstanceStore extends DirectInstanceStore {
 		$dbName = $farmConfig->get( 'useSharedDB' ) ?
 			$farmConfig->get( 'sharedDBname' ) :
 			$farmConfig->get( 'dbPrefix' ) . $instanceId;
+
 		$dbPrefix = $farmConfig->get( 'useSharedDB' ) ? $instanceId . '_' : '';
+		$dbType = $farmConfig->get( 'dbType' );
+		$dbSchemaName = '';
+		if ( $dbType === 'postgres' ) {
+			$dbSchemaName = $instanceId;
+			// do not configure prefix for PostGreSQL, as in shared DB, each instance gets its own schema
+			$dbPrefix = '';
+		}
+
 		$colors = Setup::getInstanceBadgeColors();
 		$randomColor = $colors[array_rand( $colors )];
 		return new InstanceEntity(
-			$instanceId,
-			$path,
-			'',
-			new DateTime(),
-			new DateTime(),
-			InstanceEntity::STATUS_INIT, $dbName, $dbPrefix,
-			[
+			id: $instanceId,
+			path: $path,
+			displayName: '',
+			created: new DateTime(),
+			updated: new DateTime(),
+			status: InstanceEntity::STATUS_INIT,
+			dbName: $dbName,
+			dbPrefix: $dbPrefix,
+			dbSchemaName: $dbType === 'postgres' ? $dbSchemaName : null,
+			metadata: [
 				'group' => '',
 				'keywords' => [],
 				'desc' => '',
 				'creator' => '',
 				'instanceColor' => $randomColor
 			],
-			[]
+			config: []
 		);
 	}
 

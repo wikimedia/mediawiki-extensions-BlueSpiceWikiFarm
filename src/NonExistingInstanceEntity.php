@@ -11,7 +11,7 @@ class NonExistingInstanceEntity extends InstanceEntity {
 	 */
 	public function __construct( string $id ) {
 		parent::__construct(
-			$id, $id, $id, new DateTime(), new DateTime(), static::STATUS_INIT, '<root>', '', [], []
+			$id, $id, $id, new DateTime(), new DateTime(), static::STATUS_INIT, '<root>', '', null, [], []
 		);
 	}
 }

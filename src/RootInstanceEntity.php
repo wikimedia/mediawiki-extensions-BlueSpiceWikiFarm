@@ -16,15 +16,16 @@ class RootInstanceEntity extends InstanceEntity {
 	 * @param string $dbName
 	 * @param string $dbPrefix
 	 * @param string $wikiId
+	 * @param string|null $dbSchemaName
 	 * @param RootInstanceColorLookup|null $colorLookup
 	 */
 	public function __construct(
-		string $dbName = '<root>', string $dbPrefix = '', string $wikiId = '',
+		string $dbName = '<root>', string $dbPrefix = '', string $wikiId = '', ?string $dbSchemaName = null,
 		private readonly ?RootInstanceColorLookup $colorLookup = null
 	) {
 		parent::__construct(
 			'w', 'w', 'w',
-			new DateTime(), new DateTime(), static::STATUS_READY, $dbName, $dbPrefix,
+			new DateTime(), new DateTime(), static::STATUS_READY, $dbName, $dbPrefix, $dbSchemaName,
 			[ 'instanceColor' => self::MAIN_INSTANCE_COLOR ], [], $wikiId
 		);
 	}

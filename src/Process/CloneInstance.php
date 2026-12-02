@@ -4,8 +4,13 @@ namespace BlueSpice\WikiFarm\Process;
 
 use BlueSpice\WikiFarm\Process\Step\CloneAccess;
 use BlueSpice\WikiFarm\Process\Step\CopyInstanceData;
+use BlueSpice\WikiFarm\Process\Step\CopyInstanceDataPostgres;
 
 class CloneInstance extends CreateInstance {
+
+	public function __construct( array $data, private readonly string $dbType ) {
+		parent::__construct( $data );
+	}
 
 	/**
 	 * @return array
@@ -18,7 +23,7 @@ class CloneInstance extends CreateInstance {
 			array_slice( $steps, 0, $indexOf + 1 ),
 			[
 				'copy-instance-data' => [
-					'class' => CopyInstanceData::class,
+					'class' => $this->dbType === 'postgres' ? CopyInstanceDataPostgres::class : CopyInstanceData::class,
 					'args' => [ $this->data['instanceId'], $this->data['sourceInstanceId'] ],
 					'services' => [ 'BlueSpiceWikiFarm.InstanceManager', 'DBLoadBalancer', 'MWStake.StorageUtilities' ]
 				],

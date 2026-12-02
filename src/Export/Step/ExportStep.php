@@ -9,6 +9,7 @@ use InvalidArgumentException;
 use MediaWiki\Message\Message;
 
 abstract class ExportStep extends ImportExportStep {
+	protected const MAX_TRANSACTION_STEPS = 900;
 
 	/**
 	 * @param InstanceManager $instanceManager
@@ -103,6 +104,48 @@ abstract class ExportStep extends ImportExportStep {
 	private function makePathRelative( string $path ): string {
 		$path = str_replace( $this->getExportDirectory(), '', $path );
 		return trim( $path, '/' );
+	}
+
+	/**
+	 * @param iterable $items
+	 * @param callable $queueStep Receives transaction and item, returns whether step was queued
+	 * @param callable|null $onBatchCommit Called after each commit
+	 * @param int $maxSteps
+	 * @return void
+	 */
+	protected function runTempTransactionInBatches(
+		iterable $items,
+		callable $queueStep,
+		?callable $onBatchCommit = null,
+		int $maxSteps = self::MAX_TRANSACTION_STEPS
+	): void {
+		$transaction = $this->storage->newTempTransaction();
+		$steps = 0;
+
+		foreach ( $items as $item ) {
+			$queued = (bool)$queueStep( $transaction, $item );
+			if ( !$queued ) {
+				continue;
+			}
+			$steps++;
+			if ( $steps >= $maxSteps ) {
+				$status = $transaction->commit();
+				$this->validateStatus( $status );
+				if ( $onBatchCommit ) {
+					$onBatchCommit();
+				}
+				$transaction = $this->storage->newTempTransaction();
+				$steps = 0;
+			}
+		}
+
+		if ( $steps > 0 ) {
+			$status = $transaction->commit();
+			$this->validateStatus( $status );
+			if ( $onBatchCommit ) {
+				$onBatchCommit();
+			}
+		}
 	}
 
 }

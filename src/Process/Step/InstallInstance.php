@@ -39,9 +39,10 @@ class InstallInstance extends RunMaintenanceScript {
 	 * @return array
 	 */
 	protected function getFormattedArgs( array $previousStepData ): array {
-		return [
+		$args = [
 			'--instanceDisplayName', $this->getInstance()->getDisplayName(),
 			'--scriptpath', $this->getInstance()->getScriptPath( $this->instanceManager->getFarmConfig() ),
+			'--dbtype', $this->mainConfig->get( 'DBtype' ),
 			'--dbname', $this->getInstance()->getDBName(),
 			'--dbprefix', $this->getInstance()->getDBPrefix(),
 			'--lang', $this->langCode,
@@ -49,7 +50,14 @@ class InstallInstance extends RunMaintenanceScript {
 			'--dbpass', $this->getInstanceManager()->getFarmConfig()->get( 'dbAdminPassword' ),
 			'--dbserver', $this->mainConfig->get( 'DBserver' ),
 			'--server', $this->mainConfig->get( 'Server' ),
+			'--adminuser', $this->getInstanceManager()->getFarmConfig()->get( 'initialAdminUser' ),
 		];
+		if ( $this->getInstance()->getDbSchemaName() ) {
+			$args[] = '--dbschema';
+			$args[] = $this->getInstance()->getDbSchemaName();
+		}
+
+		return $args;
 	}
 
 	/**

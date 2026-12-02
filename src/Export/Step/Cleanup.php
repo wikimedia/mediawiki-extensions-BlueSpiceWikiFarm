@@ -6,8 +6,6 @@ use MWStake\MediaWiki\Component\FileStorageUtilities\StorageHelper;
 use MWStake\MediaWiki\Component\ProcessManager\InterruptingProcessStep;
 
 class Cleanup extends ExportStep implements InterruptingProcessStep {
-	private const MAX_TRANSACTION_STEPS = 900;
-
 	/**
 	 * @return void
 	 */
@@ -18,23 +16,12 @@ class Cleanup extends ExportStep implements InterruptingProcessStep {
 			'dir' => $storageHelper->compileZonePath( $this->getExportDirectory() ),
 			'topOnly' => false,
 		] );
-		$transaction = $this->storage->newTempTransaction();
-		$steps = 0;
-
-		foreach ( $files as $file ) {
-			$transaction->delete( $file, $this->getExportDirectory() );
-			$steps++;
-			if ( $steps >= self::MAX_TRANSACTION_STEPS ) {
-				$status = $transaction->commit();
-				$this->validateStatus( $status );
-				$transaction = $this->storage->newTempTransaction();
-				$steps = 0;
+		$this->runTempTransactionInBatches(
+			$files,
+			function ( $transaction, string $file ): bool {
+				$transaction->delete( $file, $this->getExportDirectory() );
+				return true;
 			}
-		}
-
-		if ( $steps > 0 ) {
-			$status = $transaction->commit();
-			$this->validateStatus( $status );
-		}
+		);
 	}
 }
