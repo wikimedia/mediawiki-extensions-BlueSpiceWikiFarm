@@ -15,7 +15,7 @@ use RuntimeException;
 use Throwable;
 use XMLWriter;
 
-class ExportDatabaseData extends ExportDatabaseSchema implements InterruptingProcessStep {
+class ExportDatabaseData extends AbstractExportDatabaseStep implements InterruptingProcessStep {
 
 	/**
 	 * @param HookContainer $hookContainer
@@ -29,8 +29,11 @@ class ExportDatabaseData extends ExportDatabaseSchema implements InterruptingPro
 	 */
 	public function __construct(
 		private readonly HookContainer $hookContainer,
-		InstanceManager $instanceManager, DoctrineDatabaseConnection $doctrineDatabaseConnection,
-		StorageHandler $storage, FormatterFactory $formatterFactory, Language $language,
+		InstanceManager $instanceManager,
+		DoctrineDatabaseConnection $doctrineDatabaseConnection,
+		StorageHandler $storage,
+		FormatterFactory $formatterFactory,
+		Language $language,
 		string $loggerName, string $instanceId
 	) {
 		parent::__construct(
@@ -44,11 +47,10 @@ class ExportDatabaseData extends ExportDatabaseSchema implements InterruptingPro
 	 * @throws Exception
 	 */
 	protected function runStep(): void {
-		$instance = $this->getInstance( $this->instanceManager, $this->instanceId );
+		$instance = $this->getExportInstance();
 		$db = $this->getInstanceDatabase( $instance );
-		$connection = $this->doctrineDatabaseConnection->getDoctrineConnectionForMediawikiConnection( $db );
-
-		$tmpFilePath = $this->storage->getTempFilePath( 'database-data.xml' );
+		$connection = $this->getDoctrineConnection( $db );
+		$tmpFilePath = $this->storage->getTempFilePath( 'database-data.xml', $this->getExportDirectory(), true );
 		$writer = new XMLWriter();
 
 		if ( !$writer->openUri( $tmpFilePath ) ) {
@@ -83,10 +85,7 @@ class ExportDatabaseData extends ExportDatabaseSchema implements InterruptingPro
 		try {
 			$schemaManager = $connection->createSchemaManager();
 			$platform = $connection->getDatabasePlatform();
-			if ( $db->getType() === 'mysql' ) {
-				$platform->registerDoctrineTypeMapping( 'enum', 'string' );
-				$platform->registerDoctrineTypeMapping( 'set', 'string' );
-			}
+			$this->configureDoctrinePlatform( $db, $platform, $connection, $instance->getDbSchemaName );
 
 			$tablePrefix = $db->tablePrefix();
 			$tableNames = $schemaManager->listTableNames();
@@ -103,6 +102,7 @@ class ExportDatabaseData extends ExportDatabaseSchema implements InterruptingPro
 			foreach ( $tableNames as $tableName ) {
 				if (
 					!$this->shouldExportTable( $tableName, $tablePrefix ) ||
+					!$this->tableMatchesInstanceSchema( $db, $tableName, $instance->getDbSchemaName() ) ||
 					$this->isSkippedTable( $tableName, $tablePrefix, $skipTables )
 				) {
 					continue;
@@ -110,23 +110,32 @@ class ExportDatabaseData extends ExportDatabaseSchema implements InterruptingPro
 
 				$table = $schemaManager->introspectTable( $tableName );
 				$primaryKeyColumns = $table->getPrimaryKey()?->getColumns() ?? [];
-				$queryBuilder = $connection->createQueryBuilder()
-					->select( '*' )
-					->from( $connection->quoteIdentifier( $tableName ) );
-
-				foreach ( $primaryKeyColumns as $primaryKeyColumn ) {
-					$queryBuilder->addOrderBy( $connection->quoteIdentifier( $primaryKeyColumn ), 'ASC' );
+				$tableForSelect = $this->extractUnqualifiedTableName( $tableName );
+				$quotedTableName = $connection->quoteIdentifier( $tableForSelect );
+				$orderBySql = '';
+				if ( $primaryKeyColumns !== [] ) {
+					$quotedPrimaryKeyColumns = array_map(
+						static fn ( string $columnName ): string => $connection->quoteIdentifier( $columnName ),
+						$primaryKeyColumns
+					);
+					$orderBySql = ' ORDER BY ' . implode( ', ', $quotedPrimaryKeyColumns );
 				}
+				$sql = "SELECT * FROM {$quotedTableName}{$orderBySql}";
 
 				$writer->startElement( 'table' );
 				$writer->writeAttribute( 'name', $tableName );
 
-				$result = $queryBuilder->executeQuery();
+				$result = $connection->executeQuery( $sql );
 				while ( true ) {
 					$row = $result->fetchAssociative();
 					if ( $row === false ) {
 						break;
 					}
+					$row = $this->filterExportedRowColumns(
+						$tableForSelect,
+						(string)$db->getType(),
+						$row
+					);
 					$writer->startElement( 'row' );
 					foreach ( $row as $columnName => $value ) {
 						$writer->startElement( 'column' );
@@ -154,29 +163,13 @@ class ExportDatabaseData extends ExportDatabaseSchema implements InterruptingPro
 			$writer->flush();
 			$connection->close();
 		}
-
-		$xmlData = file_get_contents( $tmpFilePath );
-		if ( $xmlData === false ) {
-			$this->logger->error( 'ExportDatabaseData failed: unable to read temp file', [
+		if ( !$this->storage->getTempFile( 'database-data.xml', $this->getExportDirectory() ) ) {
+			$this->logger->error( 'ExportDatabaseData failed: written temp file is not accessible', [
 				'instanceId' => $this->getInstanceId(),
 				'file' => $tmpFilePath,
 			] );
 			throw new RuntimeException( Message::newFromKey( 'wikifarm-export-error-cannot-open-xml' )->text() );
 		}
-
-		$status = $this->storage->newTempTransaction()
-			->create(
-				filename: 'database-data.xml',
-				content: $xmlData,
-				path: $this->getExportDirectory()
-			)->commit();
-
-		// Cleanup
-		$this->storage->newTempTransaction()->delete(
-			filename: 'database-data.xml', path: ''
-		)->commit();
-
-		$this->validateStatus( $status );
 		$this->addFileToManifest( 'database-data.xml' );
 		$this->addManifestInfo( 'databaseDataFile', 'database-data.xml' );
 	}
@@ -194,6 +187,40 @@ class ExportDatabaseData extends ExportDatabaseSchema implements InterruptingPro
 
 		return in_array( $tableName, $skipTables, true ) ||
 			in_array( $shortName, $skipTables, true );
+	}
+
+	/**
+	 * @param string $tableName
+	 * @return string
+	 */
+	private function extractUnqualifiedTableName( string $tableName ): string {
+		$tableName = trim( $tableName );
+		$parts = explode( '.', $tableName );
+		$unqualified = trim( end( $parts ) ?: $tableName );
+		$len = strlen( $unqualified );
+		if ( $len >= 2 && $unqualified[0] === '"' && $unqualified[$len - 1] === '"' ) {
+			$unqualified = substr( $unqualified, 1, -1 );
+			$unqualified = str_replace( '""', '"', $unqualified );
+		}
+		return $unqualified;
+	}
+
+	/**
+	 * @param string $tableName
+	 * @param string $dbType
+	 * @param array $row
+	 * @return array
+	 */
+	private function filterExportedRowColumns( string $tableName, string $dbType, array $row ): array {
+		if ( strtolower( $dbType ) !== 'postgres' ) {
+			return $row;
+		}
+
+		if ( $tableName === 'text' ) {
+			unset( $row['textvector'] );
+		}
+
+		return $row;
 	}
 
 	/**

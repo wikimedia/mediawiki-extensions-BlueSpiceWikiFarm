@@ -2,7 +2,6 @@
 
 namespace BlueSpice\WikiFarm\Hook;
 
-use BlueSpice\WikiFarm\Setup;
 use MediaWiki\Extension\ContentStabilization\Hook\Interfaces\ContentStabilizationFetchForeignRevisionForTransclusionHook;
 use MediaWiki\Extension\ContentStabilization\Hook\Interfaces\ContentStabilizationGetCurrentInclusionsHook;
 use MediaWiki\Extension\ContentStabilization\Hook\Interfaces\ContentStabilizationGetStableForeignInclusionHook;
@@ -34,9 +33,7 @@ class HandleSharedStabilization extends HandleSharedResources implements
 			// No shared instance configured, bail out
 			return;
 		}
-		$sharedInstanceWikiId = Setup::getWikiId(
-			$this->sharedInstance->getDbName(), $this->sharedInstance->getDbPrefix()
-		);
+		$sharedInstanceWikiId = $this->sharedInstance->getWikiId();
 		foreach ( $transclusions as &$transclusion ) {
 			$title = $this->titleFactory->makeTitle( $transclusion['namespace'], $transclusion['title'] );
 			if ( $title->exists() ) {
@@ -134,9 +131,7 @@ class HandleSharedStabilization extends HandleSharedResources implements
 			// No shared instance configured, bail out
 			return;
 		}
-		$sharedInstanceWikiId = Setup::getWikiId(
-			$this->sharedInstance->getDbName(), $this->sharedInstance->getDbPrefix()
-		);
+		$sharedInstanceWikiId = $this->sharedInstance->getWikiId();
 		if ( $transclusion['source'] === $sharedInstanceWikiId ) {
 			$title = $this->titleFactory->makeTitle( $transclusion['namespace'], $transclusion['title'] );
 			$revision = $this->getSharedRevision( $title, $this->sharedInstance, $transclusion['revision'] );

@@ -13,6 +13,7 @@ use MediaWiki\Message\Message;
 use MWStake\MediaWiki\Component\FileStorageUtilities\StorageHandler;
 use MWStake\MediaWiki\Component\ProcessManager\InterruptingProcessStep;
 use Throwable;
+use Wikimedia\Rdbms\Database;
 
 class CreateInstance extends ImportStep implements InterruptingProcessStep {
 
@@ -37,8 +38,23 @@ class CreateInstance extends ImportStep implements InterruptingProcessStep {
 	 */
 	protected function runStep(): void {
 		$instanceData = $this->getInstanceData();
+		$targetDbType = $this->normalizeDbType( (string)$this->instanceManager->getFarmConfig()->get( 'dbType' ) );
+		$sourceDbType = $this->normalizeDbType( (string)( $instanceData['dbtype'] ?? '' ) );
 
-		$mustHaveKeys = [ 'name', 'path', 'dbname', 'dbprefix' ];
+		if ( $sourceDbType === '' || $sourceDbType !== $targetDbType ) {
+			$this->logger->error( 'Import DB type mismatch', [
+				'source' => $sourceDbType,
+				'target' => $targetDbType,
+			] );
+			throw new InvalidArgumentException(
+				Message::newFromKey( 'wikifarm-import-invalid-instance-data' )->text()
+			);
+		}
+
+		$mustHaveKeys = [ 'name', 'path', 'dbtype', 'dbname', 'dbprefix' ];
+		if ( $targetDbType === 'postgres' ) {
+			$mustHaveKeys[] = 'dbschema';
+		}
 		foreach ( $mustHaveKeys as $key ) {
 			if ( !isset( $instanceData[$key] ) ) {
 				$this->logger->error( "Instance data is missing key \"{key}\"", [ 'key' => $key ] );
@@ -55,13 +71,21 @@ class CreateInstance extends ImportStep implements InterruptingProcessStep {
 			);
 		}
 
-		$newInstanceDB = $this->instanceManager->getDatabaseConnectionForRawParams(
-			$instanceData['dbname'], $instanceData['dbprefix']
-		);
-		if ( $newInstanceDB && $newInstanceDB->tableExists( 'page' ) ) {
+		$dbName = $instanceData['dbname'];
+		$dbPrefix = $instanceData['dbprefix'];
+		$dbSchema = null;
+		if ( $targetDbType === 'postgres' ) {
+			$this->logger->info( 'Imported instance is a PostgreSQL database, re-using local database' );
+			$dbName = $this->instanceManager->getFarmConfig()->get( 'managementDBname' );
+			$dbPrefix = '';
+			$dbSchema = $instanceData['dbschema'];
+		}
+		$newInstanceDB = $this->instanceManager->getDatabaseConnectionForRawParams( $dbName, $dbPrefix, $dbSchema );
+		if ( $newInstanceDB && $this->checkDbExists( $newInstanceDB, $dbName, $dbSchema ) ) {
 			$this->logger->error( 'Instance database already exists', [
 				'dbname' => $instanceData['dbname'],
 				'dbprefix' => $instanceData['dbprefix'],
+				'dbschema' => $dbSchema,
 			] );
 			throw new InvalidArgumentException(
 				Message::newFromKey( 'wikifarm-import-instance-db-already-exists' )->text()
@@ -77,8 +101,9 @@ class CreateInstance extends ImportStep implements InterruptingProcessStep {
 				created: new DateTime(),
 				updated: new DateTime(),
 				status: InstanceEntity::STATUS_INIT,
-				dbName: $instanceData['dbname'],
-				dbPrefix: $instanceData['dbprefix'],
+				dbName: $dbName,
+				dbPrefix: $dbPrefix,
+				dbSchemaName: $dbSchema,
 				metadata: $instanceData['metadata'] ?? [],
 				config: $instanceData['config'] ?? [],
 			);
@@ -91,4 +116,29 @@ class CreateInstance extends ImportStep implements InterruptingProcessStep {
 
 		$this->addToData( 'createdInstanceId', $instanceId );
 	}
+
+	/**
+	 * @param string $dbType
+	 * @return string
+	 */
+	private function normalizeDbType( string $dbType ): string {
+		return match ( strtolower( $dbType ) ) {
+			'postgresql' => 'postgres',
+			default => strtolower( $dbType ),
+		};
+	}
+
+	/**
+	 * @param Database $newInstanceDB
+	 * @param string $dbName
+	 * @param string|null $dbSchema
+	 * @return bool
+	 */
+	private function checkDbExists( Database $newInstanceDB, string $dbName, ?string $dbSchema ): bool {
+		if ( $newInstanceDB->getType() === 'postgres' ) {
+			return $newInstanceDB->getDBname() === $dbSchema && $newInstanceDB->getCurrentSchema() === $dbSchema;
+		}
+		return $newInstanceDB->getDBname() === $dbName && $newInstanceDB->tableExists( 'page' );
+	}
+
 }

@@ -37,6 +37,11 @@ class RunDatabaseUpdates implements LoadExtensionSchemaUpdatesHook {
 				'sfi_pinned',
 				"$dir/db/$dbType/simple_farmer_instances_pinned_patch.sql"
 			);
+			$updater->addExtensionField(
+				'simple_farmer_instances',
+				'sfi_database_schema',
+				"$dir/db/$dbType/simple_farmer_instances_database_schema_patch.sql"
+			);
 			$updater->addPostDatabaseUpdateMaintenance( PopulateWikiId::class );
 
 			$updater->addExtensionTable(

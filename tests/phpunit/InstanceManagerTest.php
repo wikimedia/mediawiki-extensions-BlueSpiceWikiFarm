@@ -100,11 +100,15 @@ class InstanceManagerTest extends TestCase {
 		$limiterMock->method( 'canCreate' )->willReturn( !$limitReached );
 		$pathGeneratorMock = $this->createMock( InstancePathGenerator::class );
 		$pathGeneratorMock->method( 'checkIfValid' )->willReturn( true );
+		$farmConfigMock = $this->createMock( Config::class );
+		$farmConfigMock->method( 'get' )->willReturnMap( [
+			[ 'dbType', 'mysql' ]
+		] );
 		return new InstanceManager(
 			$store,
 			$processManagerMock,
 			$this->createMock( LoggerInterface::class ),
-			$this->createMock( Config::class ),
+			$farmConfigMock,
 			$this->createMock( Config::class ),
 			$this->createMock( DatabaseFactory::class ),
 			$limiterMock,

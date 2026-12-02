@@ -67,6 +67,11 @@ class DefaultConfig extends HashConfig {
 			'dbPrefix' => 'wiki_',
 
 			/**
+			 * The database type for the wiki farm. This is usually "mysql" or "postgres".
+			 */
+			'dbType' => $globals['wgDBtype'],
+
+			/**
 			 * Should WikiFarm use a shared database for all wiki instances or create
 			 * a dedicated database for each instance.
 			 * For reasons of performance, each instance should have a dedicated database.
@@ -100,6 +105,7 @@ class DefaultConfig extends HashConfig {
 			'managementDBserver' => $globals['wgDBserver'],
 			'managementDBtype' => $globals['wgDBtype'],
 			'managementDBname' => $globals['wgDBname'],
+			'managementDBmwschema' => $globals['wgDBtype'] === 'postgres' ? $globals['wgDBmwschema'] : null,
 			'managementDBuser' => $globals['wgDBuser'],
 			'managementDBpassword' => $globals['wgDBpassword'],
 			'managementDBprefix' => $globals['wgDBprefix'],
@@ -114,6 +120,7 @@ class DefaultConfig extends HashConfig {
 			 */
 			'sharedUserDBname' => null,
 			'sharedUserDBprefix' => '',
+			'sharedUserDBmwschema' => null,
 
 			/**
 			 * Url used for inter-instance communication
@@ -182,7 +189,7 @@ class DefaultConfig extends HashConfig {
 			 * Name of the admin user created by the installer.
 			 * Gets admin access to the root wiki and system instances on installation
 			 */
-			'initialAdminUser' => '',
+			'initialAdminUser' => null,
 
 			/**
 			 * List of groups that cannot read current instance
@@ -193,12 +200,15 @@ class DefaultConfig extends HashConfig {
 			 * List of users that cannot read current instance
 			 */
 			'instanceRestrictedUsers' => [],
-
 			/**
 			 * MediaWiki WikiID for the root instance
 			 */
 			'rootInstanceWikiId' => WikiMap::getWikiIdFromDbDomain(
-				new DatabaseDomain( $globals['wgDBname'], null, $globals['wgDBprefix'] )
+				new DatabaseDomain(
+					$globals['wgDBname'],
+					schema: $globals['wgDBmwschema'] ?? null,
+					prefix: $globals['wgDBprefix']
+				)
 			),
 
 			/**

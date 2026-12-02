@@ -36,6 +36,7 @@ class InstanceStoreTest extends TestCase {
 		$dbMock->method( 'timestamp' )->willReturnCallback( static function ( $value ) {
 			return $value;
 		} );
+		$dbMock->method( 'getType' )->willReturn( 'mysql' );
 
 		$queryResMock = $queryRes ? new FakeResultWrapper( [
 			(object)$entity->dbSerialize()
@@ -221,8 +222,11 @@ class InstanceStoreTest extends TestCase {
 	 */
 	public function provideStoreData(): array {
 		$entity = $this->getEntity();
+		$insertData = $entity->dbSerialize();
+		$insertData['sfi_database_type'] = 'mysql';
 		$updateData = $entity->dbSerialize();
 		unset( $updateData['sfi_id'] );
+		$updateData['sfi_database_type'] = 'mysql';
 
 		return [
 			'new-instance' => [
@@ -232,7 +236,7 @@ class InstanceStoreTest extends TestCase {
 					'method' => 'insert',
 					'data' => [
 						'simple_farmer_instances',
-						$entity->dbSerialize(),
+						$insertData,
 						DirectInstanceStore::class . '::store'
 					]
 				]
@@ -258,16 +262,17 @@ class InstanceStoreTest extends TestCase {
 	 */
 	private function getEntity(): InstanceEntity {
 		return new InstanceEntity(
-			'1234567891123456',
-			'dummyPath',
-			'dummyName',
-			DateTime::createFromFormat( 'YmdHis', '20240101101010' ),
-			DateTime::createFromFormat( 'YmdHis', '20240101101011' ),
-			InstanceEntity::STATUS_INIT,
-			'dummyDbName',
-			'dummyDbPrefix',
-			[ 'group' => 'dummyGroup', 'keywords' => [ 'dummyKeyword' ], 'desc' => 'dummyDesc' ],
-			[ 'dummyKey' => 'dummyValue' ]
+			id: '1234567891123456',
+			path: 'dummyPath',
+			displayName: 'dummyName',
+			created: DateTime::createFromFormat( 'YmdHis', '20240101101010' ),
+			updated: DateTime::createFromFormat( 'YmdHis', '20240101101011' ),
+			status: InstanceEntity::STATUS_INIT,
+			dbName: 'dummyDbName',
+			dbPrefix: 'dummyDbPrefix',
+			dbSchemaName: null,
+			metadata: [ 'group' => 'dummyGroup', 'keywords' => [ 'dummyKeyword' ], 'desc' => 'dummyDesc' ],
+			config: [ 'dummyKey' => 'dummyValue' ]
 		);
 	}
 }

@@ -35,6 +35,8 @@ class InstanceEntity {
 	private $dbName;
 	/** @var string */
 	private $dbPrefix;
+	/** @var string|null */
+	private ?string $dbSchemaName;
 	/** @var array */
 	private $metadata;
 	/** @var array */
@@ -53,6 +55,7 @@ class InstanceEntity {
 	 * @param string $status
 	 * @param string $dbName
 	 * @param string $dbPrefix
+	 * @param string|null $dbSchemaName
 	 * @param array $metadata
 	 * @param array $config
 	 * @param string $wikiId
@@ -60,12 +63,14 @@ class InstanceEntity {
 	 */
 	public function __construct(
 		string $id, string $path, string $displayName, DateTime $created, DateTime $updated, string $status,
-		string $dbName, string $dbPrefix, array $metadata, array $config, string $wikiId = '', bool $pinned = false
+		string $dbName, string $dbPrefix, ?string $dbSchemaName, array $metadata, array $config,
+		string $wikiId = '', bool $pinned = false
 	) {
 		$this->id = $id;
 		$this->created = $created;
 		$this->dbName = $dbName;
 		$this->dbPrefix = $dbPrefix;
+		$this->dbSchemaName = $dbSchemaName;
 		$this->metadata = $metadata;
 		$this->config = $config;
 		$this->setPath( $path );
@@ -150,6 +155,13 @@ class InstanceEntity {
 	 */
 	public function getDbPrefix(): string {
 		return $this->dbPrefix;
+	}
+
+	/**
+	 * @return string|null
+	 */
+	public function getDbSchemaName(): ?string {
+		return $this->dbSchemaName;
 	}
 
 	/**
@@ -282,6 +294,7 @@ class InstanceEntity {
 			'sfi_created' => $this->created->format( 'YmdHis' ),
 			'sfi_touched' => $this->updated->format( 'YmdHis' ),
 			'sfi_db_prefix' => $this->dbPrefix,
+			'sfi_database_schema' => $this->dbSchemaName ?? '',
 			'sfi_database' => $this->dbName,
 			'sfi_meta' => json_encode( $this->metadata ),
 			'sfi_config' => json_encode( $this->config ),
@@ -333,7 +346,7 @@ class InstanceEntity {
 	 * @return DatabaseDomain
 	 */
 	public function getDatabaseDomain(): DatabaseDomain {
-		return new DatabaseDomain( $this->getDbName(), null, $this->getDbPrefix() );
+		return new DatabaseDomain( $this->getDbName(), $this->getDbSchemaName(), $this->getDbPrefix() );
 	}
 
 	/**

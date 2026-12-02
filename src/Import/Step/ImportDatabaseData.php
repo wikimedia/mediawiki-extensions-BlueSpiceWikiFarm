@@ -63,16 +63,24 @@ class ImportDatabaseData extends ImportStep implements InterruptingProcessStep {
 		$currentTable = null;
 		$currentRow = [];
 		$insertedRows = 0;
+		$preparedTables = [];
+		$dbType = strtolower( (string)$db->getType() );
 
 		try {
-			if ( $db->getType() === 'mysql' ) {
+			if ( $dbType === 'mysql' ) {
 				$db->query( 'SET FOREIGN_KEY_CHECKS=0', __METHOD__ );
+			}
+			if ( $dbType === 'postgres' ) {
+				$this->setPostgresSearchPath( $db, $instance->getDbSchemaName() );
 			}
 
 			while ( $reader->read() ) {
 				if ( $reader->nodeType === XMLReader::ELEMENT ) {
 					if ( $reader->name === 'table' ) {
-						$currentTable = $reader->getAttribute( 'name' );
+						$currentTable = $this->normalizeTableName(
+							(string)$reader->getAttribute( 'name' ),
+							(string)$db->getType()
+						);
 					} elseif ( $reader->name === 'row' ) {
 						$currentRow = [];
 					} elseif ( $reader->name === 'column' ) {
@@ -94,6 +102,13 @@ class ImportDatabaseData extends ImportStep implements InterruptingProcessStep {
 					if ( !$currentTable || $currentRow === [] ) {
 						continue;
 					}
+					if ( $dbType === 'postgres' && !isset( $preparedTables[$currentTable] ) ) {
+						$db->query(
+							'TRUNCATE TABLE ' . $this->quoteIdentifier( $currentTable ) . ' RESTART IDENTITY CASCADE',
+							__METHOD__
+						);
+						$preparedTables[$currentTable] = true;
+					}
 					$db->newInsertQueryBuilder()
 						->insert( $currentTable )
 						->row( $currentRow )
@@ -112,7 +127,7 @@ class ImportDatabaseData extends ImportStep implements InterruptingProcessStep {
 			throw new RuntimeException( Message::newFromKey( 'wikifarm-import-error-importing-rows' )->text() );
 		} finally {
 			$reader->close();
-			if ( $db->getType() === 'mysql' ) {
+			if ( $dbType === 'mysql' ) {
 				$db->query( 'SET FOREIGN_KEY_CHECKS=1', __METHOD__ );
 			}
 		}
@@ -167,5 +182,54 @@ class ImportDatabaseData extends ImportStep implements InterruptingProcessStep {
 			'float' => (float)$value,
 			default => $value,
 		};
+	}
+
+	/**
+	 * @param string $rawTableName
+	 * @param string $dbType
+	 * @return string
+	 */
+	private function normalizeTableName( string $rawTableName, string $dbType ): string {
+		$tableName = trim( $rawTableName );
+		if ( $tableName === '' ) {
+			return $tableName;
+		}
+
+		if ( strtolower( $dbType ) !== 'postgres' ) {
+			return $tableName;
+		}
+
+		$parts = explode( '.', $tableName );
+		$tableName = trim( end( $parts ) ?: $tableName );
+		if ( str_starts_with( $tableName, '"' ) && str_ends_with( $tableName, '"' ) && strlen( $tableName ) >= 2 ) {
+			$tableName = substr( $tableName, 1, -1 );
+			$tableName = str_replace( '""', '"', $tableName );
+		}
+
+		return $tableName;
+	}
+
+	/**
+	 * @param \Wikimedia\Rdbms\IDatabase $db
+	 * @param string|null $schemaName
+	 * @return void
+	 */
+	private function setPostgresSearchPath( \Wikimedia\Rdbms\IDatabase $db, ?string $schemaName ): void {
+		$schemaName = trim( (string)$schemaName );
+		if ( $schemaName === '' ) {
+			throw new RuntimeException( 'Postgres import requires a target schema name' );
+		}
+		$db->query(
+			'SET search_path TO "' . str_replace( '"', '""', $schemaName ) . '"',
+			__METHOD__
+		);
+	}
+
+	/**
+	 * @param string $identifier
+	 * @return string
+	 */
+	private function quoteIdentifier( string $identifier ): string {
+		return '"' . str_replace( '"', '""', $identifier ) . '"';
 	}
 }

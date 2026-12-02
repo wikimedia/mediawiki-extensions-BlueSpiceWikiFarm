@@ -436,5 +436,14 @@
 	"wikifarm-config-main-instance-color-petrol": "Petrol blue",
 	"wikifarm-config-main-instance-color-slate-gray": "Slate gray",
 	"wikifarm-config-main-instance-color-root-only": "The color of {{SITENAME}} can only be changed on {{SITENAME}}.",
-	"wikifarm-config-main-instance-color-invalid": "Select a color from the available palette."
+	"wikifarm-config-main-instance-color-invalid": "Select a color from the available palette.",
+	"wikifarm-action-preparearchive-description": "Prepare archive",
+	"wikifarm-action-archivedbschema-description": "Archive database schema",
+	"wikifarm-action-archivedbdata-description": "Archive database data",
+	"wikifarm-action-archiveimages-description": "Archive files",
+	"wikifarm-action-createarchivemanifest-description": "Create archive manifest",
+	"wikifarm-action-createarchive-description": "Create archive package",
+	"wikifarm-action-archivestorepackage-description": "Store archive package",
+	"wikifarm-action-cleanuparchive-description": "Clean up temporary files",
+	"wikifarm-import-error-package-dbtype-mismatch": "Import package contains a database type that is not supported by the wiki"
 }

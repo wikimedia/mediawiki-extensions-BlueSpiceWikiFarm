@@ -3,6 +3,7 @@
 namespace BlueSpice\WikiFarm;
 
 use MediaWiki\Config\Config;
+use RuntimeException;
 use Wikimedia\Rdbms\Database;
 use Wikimedia\Rdbms\DatabaseFactory;
 use Wikimedia\Rdbms\IDatabase;
@@ -26,7 +27,8 @@ class ManagementDatabaseFactory {
 	private function createManagementConnection(): IDatabase {
 		return $this->createDatabaseConnection(
 			$this->config->get( 'managementDBname' ),
-			$this->config->get( 'managementDBprefix' )
+			$this->config->get( 'managementDBprefix' ),
+			schema: $this->config->get( 'managementDBmwschema' ) ?? null
 		);
 	}
 
@@ -44,8 +46,18 @@ class ManagementDatabaseFactory {
 	 * @return Database
 	 */
 	public function createSharedUserDatabaseConnection(): IDatabase {
-		[ $name, $prefix ] = $this->getSharedUserDbData();
-		return $this->createDatabaseConnection( $name, $prefix );
+		[ $name, $prefix, $schema ] = $this->getSharedUserDbData();
+		return $this->createDatabaseConnection( $name, $prefix, $schema );
+	}
+
+	/**
+	 * @param InstanceEntity $instance
+	 * @return Database|null
+	 */
+	public function getInstanceDatabaseConnection( InstanceEntity $instance ): ?Database {
+		return $this->createDatabaseConnection(
+			$instance->getDbName(), $instance->getDBPrefix(), $instance->getDbSchemaName()
+		);
 	}
 
 	/**
@@ -58,32 +70,23 @@ class ManagementDatabaseFactory {
 	/**
 	 * @param string $name
 	 * @param string $prefix
+	 * @param string|null $schema
 	 * @return Database
 	 */
-	private function createDatabaseConnection( string $name, string $prefix ): IDatabase {
+	private function createDatabaseConnection( string $name, string $prefix, ?string $schema = null ): IDatabase {
 		$type = $this->config->get( 'managementDBtype' );
-		return ( new DatabaseFactory() )->create( $type, [
+		$db = ( new DatabaseFactory() )->create( $type, [
 			'host' => $this->config->get( 'managementDBserver' ),
 			'user' => $this->config->get( 'managementDBuser' ),
 			'password' => $this->config->get( 'managementDBpassword' ),
 			'tablePrefix' => $prefix,
 			'dbname' => $name,
-		] + static::getTypeSpecificParams( $type ) );
-	}
-
-	/**
-	 * Additional parameters for `DatabaseFactory::create`, required by some database types.
-	 * Without a schema, a PostgreSQL connection would use the default `search_path` ("public")
-	 * instead of the schema of the MediaWiki tables (`$wgDBmwschema`)
-	 *
-	 * @param string $type
-	 * @return array
-	 */
-	public static function getTypeSpecificParams( string $type ): array {
-		if ( $type === 'postgres' ) {
-			return [ 'schema' => $GLOBALS['wgDBmwschema'] ?? null ];
+			'schema' => $schema
+		] );
+		if ( !$db || ( $type === 'postgres' && $db->getCurrentSchema() !== $schema ) ) {
+			throw new RuntimeException( "Database $name does not exist" );
 		}
-		return [];
+		return $db;
 	}
 
 	/**
@@ -91,8 +94,16 @@ class ManagementDatabaseFactory {
 	 */
 	private function getSharedUserDbData(): array {
 		if ( $this->config->get( 'sharedUserDBname' ) ) {
-			return [ $this->config->get( 'sharedUserDBname' ), $this->config->get( 'sharedUserDBprefix' ) ];
+			return [
+				$this->config->get( 'sharedUserDBname' ),
+				$this->config->get( 'sharedUserDBprefix' ),
+				$this->config->get( 'sharedUserDBmwschema' )
+			];
 		}
-		return [ $this->config->get( 'managementDBname' ), $this->config->get( 'managementDBprefix' ) ];
+		return [
+			$this->config->get( 'managementDBname' ),
+			$this->config->get( 'managementDBprefix' ),
+			$this->config->get( 'managementDBmwschema' )
+		];
 	}
 }

@@ -70,6 +70,9 @@ class WikiFarmMainInstanceColorTest extends TestCase {
 
 	public function testHiddenWithoutFarmDispatcher() {
 		$definition = new WikiFarmMainInstanceColor( null, null, RootInstanceColorLookup::SETTING_NAME );
-		$this->assertTrue( $definition->isHidden() );
+		$this->assertSame(
+			!defined( 'FARMER_IS_ROOT_WIKI_CALL' ) || !FARMER_IS_ROOT_WIKI_CALL,
+			$definition->isHidden()
+		);
 	}
 }

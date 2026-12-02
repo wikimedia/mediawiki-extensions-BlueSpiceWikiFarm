@@ -25,6 +25,7 @@ class RootInstanceColorLookupTest extends TestCase {
 		$factory->method( 'getFarmConfig' )->willReturn( new HashConfig( [
 			'managementDBname' => 'main',
 			'managementDBprefix' => 'prefix_',
+			'managementDBmwschema' => null,
 			'rootInstanceWikiId' => 'main-prefix_',
 		] ) );
 		$store = new InstanceStore( $factory );
@@ -43,7 +44,7 @@ class RootInstanceColorLookupTest extends TestCase {
 	 */
 	public function testColor( $stored, array $expected ) {
 		$lookup = $this->newLookup( $stored );
-		$root = new RootInstanceEntity( 'main', 'prefix_', 'main-prefix_', $lookup );
+		$root = new RootInstanceEntity( 'main', 'prefix_', 'main-prefix_', null, $lookup );
 		$this->assertSame( $expected, $root->getMetadata()['instanceColor'] );
 		$this->assertSame( $expected, $root->getMetadata()['instanceColor'] );
 		$this->assertSame( 'main-prefix_', $root->getWikiId() );
@@ -71,7 +72,7 @@ class RootInstanceColorLookupTest extends TestCase {
 	public function testConstructionDoesNotAccessDatabase() {
 		$factory = $this->createMock( ManagementDatabaseFactory::class );
 		$factory->expects( $this->never() )->method( 'getManagementConnection' );
-		$root = new RootInstanceEntity( 'main', '', '', new RootInstanceColorLookup( $factory ) );
+		$root = new RootInstanceEntity( 'main', '', '', null, new RootInstanceColorLookup( $factory ) );
 		$this->assertSame( 'w', $root->getPath() );
 		$this->assertSame( [], $root->getConfig() );
 	}
@@ -79,7 +80,7 @@ class RootInstanceColorLookupTest extends TestCase {
 	public function testRootColorFallsBackWhenLookupThrows() {
 		$lookup = $this->createMock( RootInstanceColorLookup::class );
 		$lookup->method( 'getColor' )->willThrowException( new UnexpectedValueException() );
-		$root = new RootInstanceEntity( 'main', '', '', $lookup );
+		$root = new RootInstanceEntity( 'main', '', '', null, $lookup );
 
 		$this->assertSame( RootInstanceEntity::MAIN_INSTANCE_COLOR, $root->getMetadata()['instanceColor'] );
 	}
@@ -125,7 +126,7 @@ class RootInstanceColorLookupTest extends TestCase {
 	}
 
 	public function testLightRootColorContrast() {
-		$root = new RootInstanceEntity( 'main', '', '', $this->newLookup( '"#D6BD1A"' ) );
+		$root = new RootInstanceEntity( 'main', '', '', null, $this->newLookup( '"#D6BD1A"' ) );
 		$utils = new ColorUtils();
 		$foreground = $utils->getInstanceForeground( $root );
 		$background = $utils->getLightBackground( '#D6BD1A', false );

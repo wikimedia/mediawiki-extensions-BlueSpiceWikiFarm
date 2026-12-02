@@ -18,6 +18,7 @@ use MWStake\MediaWiki\Component\ProcessManager\ManagedProcess;
 use MWStake\MediaWiki\Component\ProcessManager\ProcessManager;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use Wikimedia\Rdbms\Database;
 use Wikimedia\Rdbms\DatabaseFactory;
 use Wikimedia\Rdbms\IDatabase;
 
@@ -107,7 +108,7 @@ class InstanceManager {
 		$instance = $this->createEmptyInstance( $path, $displayName, $options );
 		$options['instanceId'] = $instance->getId();
 		$options['sourceInstanceId'] = $sourceInstance->getId();
-		return $this->startProcess( new CloneInstance( $options ), $instance->getId() );
+		return $this->startProcess( new CloneInstance( $options, $this->farmConfig->get( 'dbType' ) ), $instance->getId() );
 	}
 
 	/**
@@ -261,25 +262,32 @@ class InstanceManager {
 	 * @return IDatabase|null
 	 */
 	public function getDatabaseConnectionForInstance( InstanceEntity $instance ): ?IDatabase {
-		return $this->getDatabaseConnectionForRawParams( $instance->getDbName(), $instance->getDBPrefix() );
+		return $this->getDatabaseConnectionForRawParams( $instance->getDbName(), $instance->getDBPrefix(), $instance->getDbSchemaName() );
 	}
 
 	/**
+	 * TODO: This is duplicated in ManagementDatabaseFactory.
 	 * @param string $dbName
 	 * @param string $dbPrefix
-	 * @return \Wikimedia\Rdbms\Database|null
+	 * @param string|null $dbSchemaName
+	 * @return Database|null
 	 */
-	public function getDatabaseConnectionForRawParams( string $dbName, string $dbPrefix ) {
-		$params = [
-			'host' => $this->mainConfig->get( 'DBserver' ),
-			'user' => $this->mainConfig->get( 'DBuser' ),
-			'password' => $this->mainConfig->get( 'DBpassword' ),
-			'tablePrefix' => $dbPrefix,
-			'dbname' => $dbName,
-		];
-
+	public function getDatabaseConnectionForRawParams( string $dbName, string $dbPrefix, ?string $dbSchemaName = null ) {
 		try {
-			return $this->databaseFactory->create( $this->mainConfig->get( 'DBtype' ), $params );
+			$db = $this->databaseFactory->create( $this->mainConfig->get( 'DBtype' ), [
+				'host' => $this->mainConfig->get( 'DBserver' ),
+				'user' => $this->mainConfig->get( 'DBuser' ),
+				'password' => $this->mainConfig->get( 'DBpassword' ),
+				'tablePrefix' => $dbPrefix,
+				'dbname' => $dbName,
+				'schema' => $dbSchemaName,
+			] );
+			if ( $this->mainConfig->get( 'DBtype' ) === 'postgres' && $db->getCurrentSchema() !== $dbSchemaName ) {
+				// Pośtgres always returns a DB. If specified schema doesn't exist,
+				// it just falls back to main, which is dangerous
+				return null;
+			}
+			return $db;
 		} catch ( \Throwable $ex ) {
 			return null;
 		}

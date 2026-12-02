@@ -50,7 +50,7 @@ class CreateDatabase extends ImportStep implements InterruptingProcessStep {
 		}
 		$instance = $this->getInstance( $this->instanceManager );
 
-		$this->createDatabaseIfMissing( $instance->getDbName() );
+		$this->createDatabaseIfMissing( $instance->getDbName(), $instance->getDbSchemaName() );
 		$instanceDb = $this->instanceManager->getDatabaseConnectionForInstance( $instance );
 		if ( !$instanceDb ) {
 			$this->logger->error( 'CreateDatabase failed: cannot connect to instance database', [
@@ -74,7 +74,11 @@ class CreateDatabase extends ImportStep implements InterruptingProcessStep {
 
 		$doctrineConnection = $this->doctrineDatabaseConnection->getDoctrineConnectionForMediawikiConnection( $instanceDb );
 		$platform = $doctrineConnection->getDatabasePlatform();
+		$targetDbType = $this->normalizeDbType( $instanceDb->getType() );
 		try {
+			if ( $targetDbType === 'postgres' ) {
+				$this->setPostgresSearchPath( $instanceDb, $instance->getDbSchemaName() );
+			}
 			if ( $instanceDb->getType() === 'mysql' ) {
 				$instanceDb->query( 'SET FOREIGN_KEY_CHECKS=0', __METHOD__ );
 			}
@@ -83,10 +87,22 @@ class CreateDatabase extends ImportStep implements InterruptingProcessStep {
 				if ( !is_array( $tableDefinition ) ) {
 					throw new RuntimeException( "Invalid schema table definition for table: {$tableName}" );
 				}
-				$table = $this->buildTableDefinition( (string)$tableName, $tableDefinition );
+				$table = $this->buildTableDefinition( (string)$tableName, $tableDefinition, $targetDbType );
 				$statements = $platform->getCreateTableSQL( $table );
 				foreach ( $statements as $sql ) {
-					$instanceDb->query( $sql, __METHOD__ );
+					try {
+						$instanceDb->query( $sql, __METHOD__ );
+					} catch ( Throwable $queryError ) {
+						if ( $this->shouldSkipAlreadyExistingPostgresObject( $targetDbType, $sql, $queryError ) ) {
+							$this->logger->warning( 'CreateDatabase skipped existing postgres schema object', [
+								'instanceId' => $this->getInstanceId(),
+								'table' => $tableName,
+								'sql' => $sql,
+							] );
+							continue;
+						}
+						throw $queryError;
+					}
 				}
 			}
 		} catch ( Throwable $e ) {
@@ -149,9 +165,11 @@ class CreateDatabase extends ImportStep implements InterruptingProcessStep {
 	/**
 	 * @param string $tableName
 	 * @param array $tableDefinition
+	 * @param string $dbType
 	 * @return Table
 	 */
-	private function buildTableDefinition( string $tableName, array $tableDefinition ): Table {
+	private function buildTableDefinition( string $tableName, array $tableDefinition, string $dbType ): Table {
+		$tableName = $this->normalizeTableNameForImport( $tableName, $dbType );
 		$table = new Table( $tableName, [], [], [], [], $tableDefinition['options'] ?? [] );
 
 		$columns = $tableDefinition['columns'] ?? [];
@@ -236,6 +254,7 @@ class CreateDatabase extends ImportStep implements InterruptingProcessStep {
 			if ( !is_string( $foreignTable ) || !is_array( $localColumns ) || !is_array( $foreignColumns ) ) {
 				continue;
 			}
+			$foreignTable = $this->normalizeTableNameForImport( $foreignTable, $dbType );
 			$options = isset( $foreignKey['options'] ) && is_array( $foreignKey['options'] ) ? $foreignKey['options'] : [];
 			$onUpdate = $foreignKey['onUpdate'] ?? null;
 			$onDelete = $foreignKey['onDelete'] ?? null;
@@ -279,9 +298,10 @@ class CreateDatabase extends ImportStep implements InterruptingProcessStep {
 
 	/**
 	 * @param string $dbName
+	 * @param string|null $schemaName
 	 * @return void
 	 */
-	private function createDatabaseIfMissing( string $dbName ): void {
+	private function createDatabaseIfMissing( string $dbName, ?string $schemaName = null ): void {
 		if ( !preg_match( '/^[A-Za-z0-9_\\-]+$/', $dbName ) ) {
 			throw new RuntimeException( "Invalid database name in import package: {$dbName}" );
 		}
@@ -292,16 +312,26 @@ class CreateDatabase extends ImportStep implements InterruptingProcessStep {
 			$managementDb->query( "CREATE DATABASE IF NOT EXISTS `{$dbName}`", __METHOD__ );
 			return;
 		}
-		if ( $dbType === 'postgres' ) {
-			$exists = (bool)$managementDb->newSelectQueryBuilder()
-				->select( '1' )
-				->from( 'pg_database' )
-				->where( [ 'datname' => $dbName ] )
-				->caller( __METHOD__ )
-				->fetchField();
-			if ( !$exists ) {
-				$managementDb->query( 'CREATE DATABASE "' . str_replace( '"', '""', $dbName ) . '"', __METHOD__ );
+		if ( $dbType === 'postgres' && $schemaName !== null ) {
+			$localDbName = (string)$managementDb->getDBname();
+			if ( $dbName !== $localDbName ) {
+				$this->logger->error( 'CreateDatabase failed: postgres import dbname mismatch', [
+					'instanceId' => $this->getInstanceId(),
+					'importDbName' => $dbName,
+					'localDbName' => $localDbName,
+				] );
+				throw new RuntimeException(
+					"Postgres import expects existing farm database '{$localDbName}', got '{$dbName}'"
+				);
 			}
+
+			$schemaName = trim( $schemaName );
+			if ( $schemaName === '' ) {
+				throw new RuntimeException( 'Postgres import requires a target schema name' );
+			}
+			$quotedSchema = '"' . str_replace( '"', '""', $schemaName ) . '"';
+			$managementDb->query( 'DROP SCHEMA IF EXISTS ' . $quotedSchema . ' CASCADE', __METHOD__ );
+			$managementDb->query( 'CREATE SCHEMA ' . $quotedSchema, __METHOD__ );
 			return;
 		}
 		$this->logger->error( 'CreateDatabase failed: unsupported database type', [
@@ -309,5 +339,63 @@ class CreateDatabase extends ImportStep implements InterruptingProcessStep {
 			'dbType' => $dbType,
 		] );
 		throw new RuntimeException( Message::newFromKey( 'wikifarm-export-error-unsupported-db-type' )->text() );
+	}
+
+	/**
+	 * @param IDatabase $instanceDb
+	 * @param string|null $schemaName
+	 * @return void
+	 */
+	private function setPostgresSearchPath( IDatabase $instanceDb, ?string $schemaName ): void {
+		$schemaName = trim( (string)$schemaName );
+		if ( $schemaName === '' ) {
+			throw new RuntimeException( 'Postgres import requires a target schema name' );
+		}
+		$instanceDb->query(
+			'SET search_path TO "' . str_replace( '"', '""', $schemaName ) . '"',
+			__METHOD__
+		);
+	}
+
+	/**
+	 * @param string $tableName
+	 * @param string $dbType
+	 * @return string
+	 */
+	private function normalizeTableNameForImport( string $tableName, string $dbType ): string {
+		$tableName = trim( $tableName );
+		if ( $tableName === '' || $dbType !== 'postgres' ) {
+			return $tableName;
+		}
+
+		$parts = explode( '.', $tableName );
+		$tableName = trim( end( $parts ) ?: $tableName );
+		if ( str_starts_with( $tableName, '"' ) && str_ends_with( $tableName, '"' ) && strlen( $tableName ) >= 2 ) {
+			$tableName = substr( $tableName, 1, -1 );
+			$tableName = str_replace( '""', '"', $tableName );
+		}
+
+		return $tableName;
+	}
+
+	/**
+	 * @param string $dbType
+	 * @param string $sql
+	 * @param Throwable $error
+	 * @return bool
+	 */
+	private function shouldSkipAlreadyExistingPostgresObject( string $dbType, string $sql, Throwable $error ): bool {
+		if ( $dbType !== 'postgres' ) {
+			return false;
+		}
+		$normalizedSql = strtoupper( ltrim( $sql ) );
+		$isCreateTable = str_starts_with( $normalizedSql, 'CREATE TABLE ' );
+		$isCreateIndex = str_starts_with( $normalizedSql, 'CREATE INDEX ' ) ||
+			str_starts_with( $normalizedSql, 'CREATE UNIQUE INDEX ' );
+		if ( !$isCreateTable && !$isCreateIndex ) {
+			return false;
+		}
+		$errorMessage = $error->getMessage();
+		return str_contains( $errorMessage, '42P07' ) || str_contains( strtolower( $errorMessage ), 'already exists' );
 	}
 }

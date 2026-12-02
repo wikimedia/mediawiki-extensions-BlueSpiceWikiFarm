@@ -10,7 +10,6 @@ use MediaWiki\Title\Title;
 use Psr\Log\LoggerInterface;
 use Throwable;
 use Wikimedia\Rdbms\Database;
-use Wikimedia\Rdbms\DatabaseFactory;
 use Wikimedia\Rdbms\ILoadBalancer;
 
 /**
@@ -101,7 +100,7 @@ class GlobalDatabaseQueryExecution {
 				$instancePaths[] = $instance->getPath();
 			}
 		}
-		$this->assertInstanceDatabases( $managementDb, $instancePaths );
+		$this->assertInstanceDatabases( $instancePaths );
 		$options['LIMIT'] = $options['LIMIT'] ?? 10;
 		$results = [
 			'w' => $managementDb->select( $table, $vars, $conds, $fname, $options, $join_conds ),
@@ -144,7 +143,7 @@ class GlobalDatabaseQueryExecution {
 	 */
 	public function getForeignPage( InstanceEntity $instanceEntity, Title $title, ?int $revisionId = null ): ?array {
 		$instancePath = $instanceEntity->getPath();
-		$this->assertInstanceDatabases( $this->databaseFactory->getManagementConnection(), [ $instancePath ] );
+		$this->assertInstanceDatabases( [ $instancePath ] );
 		$db = $this->instanceDatabases[$instancePath] ?? null;
 		if ( !$db ) {
 			return null;
@@ -201,7 +200,7 @@ class GlobalDatabaseQueryExecution {
 		return $combinedResults;
 	}
 
-	private function assertInstanceDatabases( Database $managementDb, ?array $instances = null ) {
+	private function assertInstanceDatabases( ?array $instances = null ) {
 		$user = RequestContext::getMain()->getUser();
 		if ( !$user ) {
 			$this->instances = [];
@@ -242,15 +241,7 @@ class GlobalDatabaseQueryExecution {
 					continue;
 				}
 				try {
-					$db = ( new DatabaseFactory() )->create(
-						$managementDb->getType(), [
-							'host' => $this->farmConfig->get( 'managementDBserver' ),
-							'user' => $this->farmConfig->get( 'managementDBuser' ),
-							'password' => $this->farmConfig->get( 'managementDBpassword' ),
-							'tablePrefix' => $instance->getDbPrefix(),
-							'dbname' => $instance->getDbName()
-						] + ManagementDatabaseFactory::getTypeSpecificParams( $managementDb->getType() )
-					);
+					$db = $this->databaseFactory->getInstanceDatabaseConnection( $instance );
 					if ( $db ) {
 						$this->instances[$instance->getPath()] = $instance;
 						$this->instanceDatabases[$instance->getPath()] = $db;
