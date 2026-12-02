@@ -131,6 +131,7 @@
 	"wikifarm-action-runpostinstancecreationcommands-description": "Executar os comandos posteriores á creación",
 	"wikifarm-action-runpostinstancedeletioncommands-description": "Executar os comandos posteriores á eliminación",
 	"wikifarm-action-runpreinstancedeletioncommands-description": "Executar os comandos anteriores á eliminación",
+	"wikifarm-action-cloneaccess-description": "Clonar as normas de acceso",
 	"wikifarm-action-runupdate-description": "Executar as actualizacións",
 	"wikifarm-backlink-management": "Ir á vista xeral",
 	"wikifarm-button-action-label-cancel": "Cancelar",
