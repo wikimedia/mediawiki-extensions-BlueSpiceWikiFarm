@@ -12,6 +12,11 @@
 	padding-bottom: 2rem;
 }
 
+#farm-wikis-mm .mega-menu-wrapper div.d-flex {
+	gap: 50px;
+	flex-wrap: wrap;
+}
+
 .farm-wiki-card-item {
 	display: inline-flex;
 	margin: 4px;
