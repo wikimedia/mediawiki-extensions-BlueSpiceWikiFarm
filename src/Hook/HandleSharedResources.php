@@ -26,6 +26,7 @@ use MediaWiki\Output\Hook\BeforePageDisplayHook;
 use MediaWiki\Page\Article;
 use MediaWiki\Page\Hook\ArticleParserOptionsHook;
 use MediaWiki\Parser\ParserOptions;
+use MediaWiki\Registration\ExtensionRegistry;
 use MediaWiki\Request\WebRequest;
 use MediaWiki\Revision\MutableRevisionRecord;
 use MediaWiki\Revision\RevisionRecord;
@@ -389,6 +390,13 @@ class HandleSharedResources implements
 	 * @return bool
 	 */
 	private function isEligibleForPromotion( User $user, InstanceEntity $sharedInstance ): bool {
+		// ERM51860 - ContentTransfer is not supposed to be loaded/available in
+		// BlueSpice Galaxy sky edition. So if the extension is not loaded, don't
+		// bother doing a config lookup.
+		if ( !ExtensionRegistry::getInstance()->isLoaded( 'ContentTransfer' ) ) {
+			return false;
+		}
+
 		$targets = $this->mainConfig->get( 'ContentTransferTargets' ) ?? [];
 		if ( !isset( $targets[$this->farmConfig->get( 'sharedResourcesWikiPath' )] ) ) {
 			// No CT target configured
