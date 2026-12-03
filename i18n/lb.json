@@ -135,5 +135,7 @@
 	"wikifarm-export-instance": "Wiki exportéieren",
 	"wikifarm-button-action-label-export": "Exportéieren",
 	"wikifarm-button-action-label-import": "Importéieren",
-	"wikifarm-back-to-main-wiki-btn-aria-label": "$1 opmaachen"
+	"wikifarm-back-to-main-wiki-btn-aria-label": "$1 opmaachen",
+	"wikifarm-mainpage-content-galaxy-gettingstarted-title": "Éischt Schrëtt",
+	"wikifarm-gettingstarted-content-galaxy-title": "Éischt Schrëtt"
 }
