@@ -284,7 +284,9 @@ class Setup {
 			// Extension:OpenIDConnect
 			'openid_connect',
 			// Extension:OATHAuth (2FA)
+			'oathauth_types',
 			'oathauth_devices',
+			'oathauth_user_handles',
 		];
 
 		if ( $connection->tableExists( 'wikifarm_session_cache', __METHOD__ ) ) {
