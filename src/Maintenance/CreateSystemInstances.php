@@ -125,8 +125,11 @@ class CreateSystemInstances extends \MediaWiki\Maintenance\LoggedUpdateMaintenan
 			'purge-instance' => [
 				'class' => PurgeInstance::class,
 				'args' => [ $instance->getId() ],
-				'services' => [ 'BlueSpiceWikiFarm.InstanceManager', 'MainConfig', 'MWStake.StorageUtilities',
-					'BlueSpiceWikiFarm.WikiAccessLookup', 'BlueSpiceWikiFarm.InstanceGroupCreator', 'DBLoadBalancer' ]
+				'services' => [
+					'BlueSpiceWikiFarm.InstanceManager', 'MainConfig', 'MWStake.StorageUtilities',
+					'BlueSpiceWikiFarm.WikiAccessLookup', 'BlueSpiceWikiFarm.AccessControlStore',
+					'BlueSpiceWikiFarm.GroupRoleManager'
+				]
 			],
 		] );
 		$executor->executeSteps();
