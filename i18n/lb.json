@@ -114,5 +114,8 @@
 	"wikifarm-access-field-assignee-user": "Benotzer",
 	"wikifarm-export-instance": "Wiki exportéieren",
 	"wikifarm-button-action-label-export": "Exportéieren",
-	"wikifarm-button-action-label-import": "Importéieren"
+	"wikifarm-button-action-label-import": "Importéieren",
+	"wikifarm-config-main-instance-color-red": "Rout",
+	"wikifarm-config-main-instance-color-orange": "Orange",
+	"wikifarm-config-main-instance-color-yellow": "Giel"
 }
