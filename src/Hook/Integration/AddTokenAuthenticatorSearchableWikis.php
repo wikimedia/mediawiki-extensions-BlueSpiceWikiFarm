@@ -18,7 +18,7 @@ class AddTokenAuthenticatorSearchableWikis implements MWStakeTokenAuthenticatorG
 	}
 
 	public function onMWStakeTokenAuthenticatorGetAuthInfo( UserIdentity $user, array &$meta ): void {
-		if ( !$this->farmConfig->get( 'useGlobalAccessControl' ) ) {
+		if ( !$this->farmConfig->get( 'useGlobalAccessControl' ) || !$this->farmConfig->get( 'useUnifiedSearch' ) ) {
 			return;
 		}
 		$readableInstances = $this->accessStore->getInstancePathsWhereUserHasRole( $user, 'reader' );
