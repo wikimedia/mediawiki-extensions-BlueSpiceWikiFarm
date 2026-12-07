@@ -20,7 +20,8 @@ ext.bluespiceWikiFarm.ui.RolesPanel.prototype.build = function () {
 	// Create tabs
 	this.tabLayout = new OO.ui.IndexLayout( {
 		expanded: false,
-		framed: false
+		framed: false,
+		autoFocus: false
 	} );
 
 	this.groupsTab = new OO.ui.TabPanelLayout( 'groups', {

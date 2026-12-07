@@ -54,6 +54,7 @@ bs.bluespiceWikiFarm.ui.WikisPanel.prototype.makeTabs = function () {
 	this.indexLayout = new OO.ui.IndexLayout( {
 		expanded: false,
 		framed: false,
+		autoFocus: false,
 		classes: [ 'wikifarm-wikis-index-layout' ]
 	} );
 	this.favouriteContent = new OO.ui.TabPanelLayout( 'favourite', {
