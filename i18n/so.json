@@ -437,5 +437,14 @@
 	"wikifarm-config-main-instance-color-petrol": "Buluug shidaal",
 	"wikifarm-config-main-instance-color-slate-gray": "Cawl dhagaxeed",
 	"wikifarm-config-main-instance-color-root-only": "Midabka {{SITENAME}} waxaa lagu beddeli karaa oo keliya {{SITENAME}}.",
-	"wikifarm-config-main-instance-color-invalid": "Dooro midab liiska midabbada la heli karo."
+	"wikifarm-config-main-instance-color-invalid": "Dooro midab liiska midabbada la heli karo.",
+	"wikifarm-action-preparearchive-description": "Diyaari kaydka",
+	"wikifarm-action-archivedbschema-description": "Qaab dhismeedka xog ururinta kaydka",
+	"wikifarm-action-archivedbdata-description": "Xogta kaydka xog ururinta",
+	"wikifarm-action-archiveimages-description": "Faylasha kaydka",
+	"wikifarm-action-createarchivemanifest-description": "Abuur liiska faylasha kaydka",
+	"wikifarm-action-createarchive-description": "Abuur xirmada kaydka",
+	"wikifarm-action-archivestorepackage-description": "Kaydi xirmada kaydka",
+	"wikifarm-action-cleanuparchive-description": "Nadiifi faylasha ku meel gaarka ah",
+	"wikifarm-import-error-package-dbtype-mismatch": "Xirmada la soo gelinayo waxay ka kooban tahay nooc xog-ururin ah oo uusan wiki-gu taageerin."
 }

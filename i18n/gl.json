@@ -437,5 +437,14 @@
 	"wikifarm-config-main-instance-color-petrol": "Azul petróleo",
 	"wikifarm-config-main-instance-color-slate-gray": "Gris lousa",
 	"wikifarm-config-main-instance-color-root-only": "A cor de {{SITENAME}} só se pode cambiar en {{SITENAME}}.",
-	"wikifarm-config-main-instance-color-invalid": "Selecciona unha cor dispoñible na paleta."
+	"wikifarm-config-main-instance-color-invalid": "Selecciona unha cor dispoñible na paleta.",
+	"wikifarm-action-preparearchive-description": "Preparar o arquivo",
+	"wikifarm-action-archivedbschema-description": "Arquivar o esquema da base de datos",
+	"wikifarm-action-archivedbdata-description": "Arquiva os datos da base de datos",
+	"wikifarm-action-archiveimages-description": "Arquivar os ficheiros",
+	"wikifarm-action-createarchivemanifest-description": "Crear o manifesto do arquivo",
+	"wikifarm-action-createarchive-description": "Crear o paquete do arquivo",
+	"wikifarm-action-archivestorepackage-description": "Almacenar o paquete do arquivo",
+	"wikifarm-action-cleanuparchive-description": "Limpar os ficheiros temporais",
+	"wikifarm-import-error-package-dbtype-mismatch": "O paquete de importación contén un tipo de base de datos que non é compatible co wiki"
 }
