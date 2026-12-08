@@ -137,5 +137,8 @@
 	"wikifarm-button-action-label-import": "Importéieren",
 	"wikifarm-back-to-main-wiki-btn-aria-label": "$1 opmaachen",
 	"wikifarm-mainpage-content-galaxy-gettingstarted-title": "Éischt Schrëtt",
-	"wikifarm-gettingstarted-content-galaxy-title": "Éischt Schrëtt"
+	"wikifarm-gettingstarted-content-galaxy-title": "Éischt Schrëtt",
+	"wikifarm-config-main-instance-color-red": "Rout",
+	"wikifarm-config-main-instance-color-orange": "Orange",
+	"wikifarm-config-main-instance-color-yellow": "Giel"
 }

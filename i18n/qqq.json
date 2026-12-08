@@ -507,5 +507,14 @@
 	"wikifarm-config-main-instance-color-petrol": "Color name for #246B82 in the main wiki color selector.",
 	"wikifarm-config-main-instance-color-slate-gray": "Color name for #5D666E in the main wiki color selector.",
 	"wikifarm-config-main-instance-color-root-only": "Validation error when saving the main wiki color outside the main wiki.",
-	"wikifarm-config-main-instance-color-invalid": "Validation error for a color outside the supported palette."
+	"wikifarm-config-main-instance-color-invalid": "Validation error for a color outside the supported palette.",
+	"wikifarm-action-preparearchive-description": "Description shown for action in management interface",
+	"wikifarm-action-archivedbschema-description": "Description shown for action in management interface",
+	"wikifarm-action-archivedbdata-description": "Description shown for action in management interface",
+	"wikifarm-action-archiveimages-description": "Description shown for action in management interface",
+	"wikifarm-action-createarchivemanifest-description": "Description shown for action in management interface",
+	"wikifarm-action-createarchive-description": "Description shown for action in management interface",
+	"wikifarm-action-archivestorepackage-description": "Description shown for action in management interface",
+	"wikifarm-action-cleanuparchive-description": "Description shown for action in management interface",
+	"wikifarm-import-error-package-dbtype-mismatch": "Error message shown when the import package database type is not supported by the current wiki installation."
 }
