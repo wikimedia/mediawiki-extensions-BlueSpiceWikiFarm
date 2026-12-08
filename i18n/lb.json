@@ -120,5 +120,8 @@
 	"wikifarm-button-action-label-export": "Exportéieren",
 	"wikifarm-button-action-label-import": "Importéieren",
 	"wikifarm-mainpage-content-galaxy-gettingstarted-title": "Éischt Schrëtt",
-	"wikifarm-gettingstarted-content-galaxy-title": "Éischt Schrëtt"
+	"wikifarm-gettingstarted-content-galaxy-title": "Éischt Schrëtt",
+	"wikifarm-config-main-instance-color-red": "Rout",
+	"wikifarm-config-main-instance-color-orange": "Orange",
+	"wikifarm-config-main-instance-color-yellow": "Giel"
 }
