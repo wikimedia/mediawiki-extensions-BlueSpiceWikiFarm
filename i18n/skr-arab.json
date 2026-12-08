@@ -47,5 +47,9 @@
 	"wikifarm-access-field-assignee-group": "گروپس",
 	"wikifarm-access-field-assignee-user": "ورتݨ آلے",
 	"wikifarm-button-action-label-export": "ٻاہر بھیڄو",
-	"wikifarm-button-action-label-import": "اندر گھن آؤ"
+	"wikifarm-button-action-label-import": "اندر گھن آؤ",
+	"wikifarm-config-main-instance-color-purple": "جامنی",
+	"wikifarm-config-main-instance-color-red": "رتا",
+	"wikifarm-config-main-instance-color-orange": "مالٹی",
+	"wikifarm-config-main-instance-color-yellow": "پیلا"
 }
