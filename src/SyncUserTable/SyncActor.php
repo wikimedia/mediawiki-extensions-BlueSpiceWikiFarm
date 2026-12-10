@@ -20,9 +20,39 @@ class SyncActor implements ISyncUserTable {
 			'recentchanges' => 'rc_actor',
 			'logging' => 'log_actor',
 			'echo_event' => 'event_agent_id',
-			'page_checkout_event' => 'pce_actor_id',
 			'revision' => 'rev_actor',
-			'revision_actor_temp' => 'revactor_actor'
+			'revision_actor_temp' => 'revactor_actor',
+
+			// Extension tables
+			'bs_extendedsearch_history' => 'esh_actor',
+			'bs_extendedsearch_trace' => 'est_actor',
+			'bs_privacy_request' => 'pr_actor',
+			'bs_rating' => 'rat_actor',
+			'bs_readconfirmation' => 'rc_actor',
+			'bs_readers' => 'readers_actor',
+			'bs_reminder' => 'rem_actor',
+			'bs_whoisonline' => 'wo_actor',
+			'checklist_items' => 'ci_author_actor',
+			'collabpad_acl_token' => 'cat_actor',
+			'cs_votes' => 'cst_v_actor',
+			'cs_watchlist' => 'cst_wl_actor',
+			'edit_comments_comments' => 'ecc_actor',
+			'form_data' => 'fd_actor',
+			'issuetrackerlinks_auth_tokens' => 'itlat_actor',
+			'ldap_domains' => 'domain_actor',
+			'notifications_event' => 'ne_agent_actor',
+			'notifications_instance' => 'ni_target_actor',
+			'notifications_web_query_store' => 'nwqs_target_actor',
+			'page_checkout_event' => 'pce_actor',
+			'page_checkout_locks' => 'pcl_actor_id',
+			'page_read_confirmations' => 'prc_actor',
+			'push_history' => 'ph_actor',
+			'simple_tasks' => 'st_actor',
+			'stable_points' => 'sp_actor',
+			'user_mentions' => [ 'um_actor', 'um_author_actor' ],
+			'uto_tasks' => 'uto_actor_id',
+			'wopi_lock' => 'wl_last_writer_actor',
+			'workflows_state' => 'wfs_initiator_actor'
 		];
 	}
 

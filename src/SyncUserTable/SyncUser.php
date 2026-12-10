@@ -33,6 +33,8 @@ class SyncUser implements ISyncUserTable {
 			// This table has two referenced to "user_id" columns, but it still should work
 			'invitesignup' => [ 'is_inviter', 'is_invitee' ],
 
+			// Despite its name, this column holds user IDs (actor ID is in "pce_actor")
+			'page_checkout_event' => 'pce_actor_id',
 			'page_checkout_locks' => 'pcl_user_id',
 			'protected_titles' => 'pt_user',
 			'stable_points' => 'sp_user',
