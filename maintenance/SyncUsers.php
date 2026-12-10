@@ -4,7 +4,6 @@ use BlueSpice\WikiFarm\SyncUserTableFactory;
 use MediaWiki\Config\Config;
 use MediaWiki\Maintenance\Maintenance;
 use MediaWiki\MediaWikiServices;
-use Wikimedia\Rdbms\Database;
 
 require_once dirname( __DIR__, 3 ) . '/maintenance/Maintenance.php';
 
@@ -529,25 +528,18 @@ class SyncUsers extends Maintenance {
 							continue;
 						}
 
-						$updateSet = [];
+						// Each column is updated separately, as columns of the same row
+						// may reference different users (e.g. mentioned user and author)
 						foreach ( $foreignKeyColumns as $foreignKeyColumn ) {
-							$updateSet[$foreignKeyColumn] = $newId + $maskNumber;
+							$this->db->update(
+								$tableName,
+								[ $foreignKeyColumn => $newId + $maskNumber ],
+								[ $foreignKeyColumn => $oldId ],
+								__METHOD__
+							);
+
+							$updatesCount += $this->db->affectedRows();
 						}
-
-						$where = [];
-						foreach ( $foreignKeyColumns as $foreignKeyColumn ) {
-							$where[$foreignKeyColumn] = $oldId;
-						}
-						$where = $this->db->makeList( $where, Database::LIST_OR );
-
-						$this->db->update(
-							$tableName,
-							$updateSet,
-							$where,
-							__METHOD__
-						);
-
-						$updatesCount += $this->db->affectedRows();
 					}
 
 					// Now "unmask" all changed values
