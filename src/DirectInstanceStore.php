@@ -77,7 +77,6 @@ class DirectInstanceStore {
 			throw new RuntimeException( 'Failed to store instance', 500, $ex );
 		} finally {
 			$this->reloadInstance( $instance->getId(), $db );
-			$db->close( __METHOD__ );
 		}
 	}
 
@@ -145,7 +144,6 @@ class DirectInstanceStore {
 			->caller( __METHOD__ )
 			->fetchResultSet();
 
-		$db->close( __METHOD__ );
 		$wikiIds = [];
 		foreach ( $res as $row ) {
 			$wikiIds[] = $row->sfi_wiki_id;
@@ -207,7 +205,6 @@ class DirectInstanceStore {
 			[ 'sfi_id' => $instance->getId() ],
 			__METHOD__
 		);
-		$db->close( __METHOD__ );
 		if ( isset( $this->instances[$instance->getId()] ) ) {
 			unset( $this->instances[$instance->getId()] );
 		}
@@ -281,7 +278,6 @@ class DirectInstanceStore {
 			->caller( __METHOD__ )
 			->options( $options )
 			->fetchResultSet();
-		$db->close();
 		return $res;
 	}
 
@@ -379,7 +375,6 @@ class DirectInstanceStore {
 			],
 			__METHOD__
 		);
-		$db->close( __METHOD__ );
 	}
 
 	/**
@@ -393,7 +388,6 @@ class DirectInstanceStore {
 			[ 'sfp_instance' => $instance->getId() ],
 			__METHOD__
 		);
-		$db->close( __METHOD__ );
 	}
 
 	/**
@@ -431,15 +425,11 @@ class DirectInstanceStore {
 		if ( $this->instances === null || $reload ) {
 			// Benchmark: ~100 instances => 3ms
 			$this->instances = [];
-			$shouldCloseConnection = $db === null;
 			$db = $db ?? $this->getDB();
 			if (
 				MW_ENTRY_POINT === 'cli' &&
 				!$db->tableExists( 'simple_farmer_instances', __METHOD__ )
 			) {
-				if ( $shouldCloseConnection ) {
-					$db->close( __METHOD__ );
-				}
 				return;
 			}
 			$res = $db->newSelectQueryBuilder()
@@ -448,9 +438,6 @@ class DirectInstanceStore {
 				->caller( __METHOD__ )
 				->fetchResultSet();
 
-			if ( $shouldCloseConnection ) {
-				$db->close( __METHOD__ );
-			}
 			foreach ( $res as $row ) {
 				$instance = $this->rowToInstance( $row );
 				if ( !$instance ) {
@@ -471,15 +458,11 @@ class DirectInstanceStore {
 			$this->load( $db );
 			return;
 		}
-		$shouldCloseConnection = $db === null;
 		$db = $db ?? $this->getDB();
 		if (
 			MW_ENTRY_POINT === 'cli' &&
 			!$db->tableExists( 'simple_farmer_instances', __METHOD__ )
 		) {
-			if ( $shouldCloseConnection ) {
-				$db->close( __METHOD__ );
-			}
 			return;
 		}
 
@@ -490,9 +473,6 @@ class DirectInstanceStore {
 			->caller( __METHOD__ )
 			->fetchRow();
 
-		if ( $shouldCloseConnection ) {
-			$db->close( __METHOD__ );
-		}
 		$instance = $this->rowToInstance( $res );
 		if ( !$instance ) {
 			return;
