@@ -10,8 +10,13 @@ use Wikimedia\Rdbms\IDatabase;
 
 class ManagementDatabaseFactory {
 
-	/** @var Database|null */
-	private ?Database $managementConnection = null;
+	/**
+	 * Connections to the management and shared user database, shared by all instances of this
+	 * class in the current process. Callers must not close them.
+	 *
+	 * @var Database[]
+	 */
+	private static array $sharedConnections = [];
 
 	/**
 	 * @param Config $config
@@ -22,27 +27,34 @@ class ManagementDatabaseFactory {
 	}
 
 	/**
+	 * Shared connection to the management database. Do not close it.
+	 *
 	 * @return Database
 	 */
-	private function createManagementConnection(): IDatabase {
-		return $this->createDatabaseConnection(
+	public function getManagementConnection(): Database {
+		return $this->getSharedConnection(
 			$this->config->get( 'managementDBname' ),
 			$this->config->get( 'managementDBprefix' ),
-			schema: $this->config->get( 'managementDBmwschema' ) ?? null
+			$this->config->get( 'managementDBmwschema' ) ?? null
 		);
 	}
 
 	/**
-	 * @return Database
+	 * Shared connection to the shared user database. Do not close it.
+	 * If no dedicated shared user database is configured, this is the same connection as
+	 * `getManagementConnection`.
+	 *
+	 * @return IDatabase
 	 */
-	public function getManagementConnection(): Database {
-		if ( $this->managementConnection === null || $this->managementConnection->isOpen() === false ) {
-			$this->managementConnection = $this->createManagementConnection();
-		}
-		return $this->managementConnection;
+	public function getSharedUserConnection(): IDatabase {
+		[ $name, $prefix, $schema ] = $this->getSharedUserDbData();
+		return $this->getSharedConnection( $name, $prefix, $schema );
 	}
 
 	/**
+	 * Creates a new connection to the shared user database. The caller is responsible for closing it.
+	 * Use `getSharedUserConnection` if no dedicated connection is required.
+	 *
 	 * @return Database
 	 */
 	public function createSharedUserDatabaseConnection(): IDatabase {
@@ -73,7 +85,28 @@ class ManagementDatabaseFactory {
 	 * @param string|null $schema
 	 * @return Database
 	 */
-	private function createDatabaseConnection( string $name, string $prefix, ?string $schema = null ): IDatabase {
+	private function getSharedConnection( string $name, string $prefix, ?string $schema ): Database {
+		$key = implode( '|', [
+			$this->config->get( 'managementDBtype' ),
+			$this->config->get( 'managementDBserver' ),
+			$this->config->get( 'managementDBuser' ),
+			$name,
+			$prefix,
+			$schema ?? ''
+		] );
+		if ( !isset( self::$sharedConnections[$key] ) || !self::$sharedConnections[$key]->isOpen() ) {
+			self::$sharedConnections[$key] = $this->createDatabaseConnection( $name, $prefix, $schema );
+		}
+		return self::$sharedConnections[$key];
+	}
+
+	/**
+	 * @param string $name
+	 * @param string $prefix
+	 * @param string|null $schema
+	 * @return Database
+	 */
+	protected function createDatabaseConnection( string $name, string $prefix, ?string $schema = null ): IDatabase {
 		$type = $this->config->get( 'managementDBtype' );
 		$db = ( new DatabaseFactory() )->create( $type, [
 			'host' => $this->config->get( 'managementDBserver' ),

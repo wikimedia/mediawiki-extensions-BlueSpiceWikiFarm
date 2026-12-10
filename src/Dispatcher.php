@@ -364,7 +364,7 @@ class Dispatcher {
 		if ( !$instance || $instance instanceof NonExistingInstanceEntity ) {
 			$instance = new RootInstanceEntity();
 		}
-		$db = ( new ManagementDatabaseFactory( $this->config ) )->createSharedUserDatabaseConnection();
+		$db = ( new ManagementDatabaseFactory( $this->config ) )->getSharedUserConnection();
 		$groupRoleQuery = new GroupRoleQuery( $db );
 		$groupCreator = new InstanceGroupCreator( $this->store, $this->config );
 		// Get groups for each role and each instance
@@ -404,7 +404,6 @@ class Dispatcher {
 				$GLOBALS['bsgGroupRoles'][$groupName][$groupRole] = true;
 			}
 		}
-		$db->close( __METHOD__ );
 
 		// Handle * and user groups
 		/** @var WikiAccessLookup $wikiAccessLockup */

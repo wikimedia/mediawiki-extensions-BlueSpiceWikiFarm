@@ -248,7 +248,7 @@ class Setup {
 		if ( defined( 'MW_PHPUNIT_TEST' ) ) {
 			return;
 		}
-		$connection = ( new ManagementDatabaseFactory( $farmConfig ) )->createSharedUserDatabaseConnection();
+		$connection = ( new ManagementDatabaseFactory( $farmConfig ) )->getSharedUserConnection();
 		$GLOBALS['wgSharedDB'] = $connection->getDBname();
 		$GLOBALS['wgSharedPrefix'] = $connection->tablePrefix();
 		$GLOBALS['wgSharedSchema'] = $connection->dbSchema() ?? false;
@@ -281,7 +281,6 @@ class Setup {
 		if ( $connection->tableExists( 'wikifarm_session_cache', __METHOD__ ) ) {
 			$sharedTables[] = 'wikifarm_session_cache';
 		}
-		$connection->close( __METHOD__ );
 
 		$GLOBALS['wgSharedTables'] = array_values( array_unique(
 			array_merge( $GLOBALS['wgSharedTables'] ?? [], $sharedTables )

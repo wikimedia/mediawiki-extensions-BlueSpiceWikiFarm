@@ -65,8 +65,10 @@ class AccessStoreTest extends TestCase {
 			)
 			->willReturn( (object)[ 'ug_user' => 1 ] );
 
+		// Shared connection, must not be closed (ERM52072)
+		$dbMock->expects( $this->never() )->method( 'close' );
 		$managementDBFactoryMock = $this->createMock( ManagementDatabaseFactory::class );
-		$managementDBFactoryMock->method( 'createSharedUserDatabaseConnection' )->willReturn( $dbMock );
+		$managementDBFactoryMock->method( 'getSharedUserConnection' )->willReturn( $dbMock );
 
 		$accessStore = new GroupAccessStore(
 			$managementDBFactoryMock,
@@ -100,8 +102,10 @@ class AccessStoreTest extends TestCase {
 				[ 'ug_group' => 'wiki_Test2_reader' ],
 				[ 'ug_group' => 'wiki_Test2_editor' ],
 			] ) );
+		// Shared connection, must not be closed (ERM52072)
+		$dbMock->expects( $this->never() )->method( 'close' );
 		$managementDBFactoryMock = $this->createMock( ManagementDatabaseFactory::class );
-		$managementDBFactoryMock->method( 'createSharedUserDatabaseConnection' )->willReturn( $dbMock );
+		$managementDBFactoryMock->method( 'getSharedUserConnection' )->willReturn( $dbMock );
 
 		$accessStore = new GroupAccessStore(
 			$managementDBFactoryMock,

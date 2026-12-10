@@ -54,7 +54,7 @@ class GroupAccessStore implements IAccessStore {
 			return true;
 		}
 
-		$db = $this->databaseFactory->createSharedUserDatabaseConnection();
+		$db = $this->databaseFactory->getSharedUserConnection();
 		$allowedGroups = $this->getAllowedGroupsForInstance( $instance, $role );
 		$res = $db->selectRow(
 			'user_groups',
@@ -65,7 +65,6 @@ class GroupAccessStore implements IAccessStore {
 			],
 			__METHOD__
 		);
-		$db->close( __METHOD__ );
 		$hasRole = $res !== false;
 		if ( !$hasRole ) {
 			$hasRole = $this->checkGroupRoles( $user, $role, $instance );
@@ -88,7 +87,7 @@ class GroupAccessStore implements IAccessStore {
 			$allowedGroups = array_merge( $allowedGroups, $additionalGroups );
 		}
 
-		$db = $this->databaseFactory->createSharedUserDatabaseConnection();
+		$db = $this->databaseFactory->getSharedUserConnection();
 		$allowedUsers = $db->newSelectQueryBuilder()
 			->select( 'u.user_id' )
 			->distinct()
@@ -123,7 +122,7 @@ class GroupAccessStore implements IAccessStore {
 	 */
 	public function cloneRoles( InstanceEntity $source, InstanceEntity $target ): void {
 		$prefix = $this->groupCreator->getGroupPrefixForInstancePath( $source->getPath() );
-		$db = $this->databaseFactory->createSharedUserDatabaseConnection();
+		$db = $this->databaseFactory->getSharedUserConnection();
 		$groups = $db->newSelectQueryBuilder()
 			->table( 'user_groups' )
 			->fields( [ 'ug_user', 'ug_group' ] )
@@ -158,7 +157,7 @@ class GroupAccessStore implements IAccessStore {
 	 */
 	public function deleteForInstance( InstanceEntity $instance ) {
 		$prefix = $this->groupCreator->getGroupPrefixForInstancePath( $instance->getPath() );
-		$db = $this->databaseFactory->createSharedUserDatabaseConnection();
+		$db = $this->databaseFactory->getSharedUserConnection();
 		$db->newDeleteQueryBuilder()
 			->table( 'user_groups' )
 			->where( [ 'ug_group' . $db->buildLike( $prefix, $db->anyString() ) ] )
@@ -229,14 +228,13 @@ class GroupAccessStore implements IAccessStore {
 	 * @return array
 	 */
 	private function getUserGroups( UserIdentity $user ): array {
-		$db = $this->databaseFactory->createSharedUserDatabaseConnection();
+		$db = $this->databaseFactory->getSharedUserConnection();
 		$res = $db->select(
 			'user_groups',
 			[ 'ug_group' ],
 			[ 'ug_user' => $user->getId() ],
 			__METHOD__
 		);
-		$db->close( __METHOD__ );
 
 		$groups = [];
 		foreach ( $res as $row ) {
