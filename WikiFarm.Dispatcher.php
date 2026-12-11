@@ -11,6 +11,18 @@ $GLOBALS['wgWikiFarmConfigInternal'] = new MultiConfig( [
 	new BlueSpice\WikiFarm\DefaultConfig( $GLOBALS )
 ] );
 
+$dbType = $GLOBALS['wgWikiFarmConfigInternal']->get( 'dbType' ) ?? 'mysql';
+$useSharedDb = $GLOBALS['wgWikiFarmConfigInternal']->get( 'useSharedDB' );
+$sharedDbName = $GLOBALS['wgWikiFarmConfigInternal']->get( 'sharedDBname' );
+
+if ( $useSharedDb && !$sharedDbName ) {
+	throw new InvalidArgumentException( 'When using shared database, sharedDBname must be set', 501 );
+}
+
+if ( $dbType === 'postgres' && !$useSharedDb ) {
+	throw new InvalidArgumentException( 'When using postgres, useSharedDb must be enabled', 501 );
+}
+
 $managementDBFactory = new BlueSpice\WikiFarm\ManagementDatabaseFactory( $GLOBALS['wgWikiFarmConfigInternal'] );
 $GLOBALS['wgWikiFarmGlobalStore'] = new DirectInstanceStore( $managementDBFactory );
 

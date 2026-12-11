@@ -490,6 +490,7 @@ class Dispatcher {
 			'name' => 'farmsharedresources',
 			'apibase' => $shared->getUrl( $this->config ) . '/api.php',
 			'hashLevels' => 2,
+			'directory' => null,
 		];
 		$foreignUploadTargets = $GLOBALS['wgForeignUploadTargets'] ?? [];
 		if ( !in_array( 'farmsharedresources', $foreignUploadTargets, true ) ) {
