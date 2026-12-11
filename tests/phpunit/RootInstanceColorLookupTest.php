@@ -69,6 +69,17 @@ class RootInstanceColorLookupTest extends TestCase {
 		$this->assertSame( RootInstanceEntity::MAIN_INSTANCE_COLOR, $lookup->getColor() );
 	}
 
+	public function testWebRequestDoesNotCheckTable() {
+		$factory = $this->newFactory( '"#D6BD1A"' );
+		$factory->getManagementConnection()->expects( $this->never() )->method( 'tableExists' );
+		$lookup = new class( $factory ) extends RootInstanceColorLookup {
+			protected function isCli(): bool {
+				return false;
+			}
+		};
+		$this->assertSame( [ 'background' => '#D6BD1A', 'lightText' => false ], $lookup->getColor() );
+	}
+
 	public function testConstructionDoesNotAccessDatabase() {
 		$factory = $this->createMock( ManagementDatabaseFactory::class );
 		$factory->expects( $this->never() )->method( 'getManagementConnection' );
