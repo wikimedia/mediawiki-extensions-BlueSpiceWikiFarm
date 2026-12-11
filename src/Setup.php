@@ -278,13 +278,26 @@ class Setup {
 			'oathauth_user_handles',
 		];
 
-		if ( $connection->tableExists( 'wikifarm_session_cache', __METHOD__ ) ) {
+		// The table is created by `update.php`, so it can only be missing in a CLI context. On web
+		// requests, skip the check: it is a query of its own on every request.
+		if ( !static::isCliRequest() || $connection->tableExists( 'wikifarm_session_cache', __METHOD__ ) ) {
 			$sharedTables[] = 'wikifarm_session_cache';
 		}
 
 		$GLOBALS['wgSharedTables'] = array_values( array_unique(
 			array_merge( $GLOBALS['wgSharedTables'] ?? [], $sharedTables )
 		) );
+	}
+
+	/**
+	 * Tables of the farm are created by `update.php` (or the installer), both CLI. Code that runs
+	 * on every request uses this to check `tableExists()` only there, as the check is a query of
+	 * its own.
+	 *
+	 * @return bool
+	 */
+	public static function isCliRequest(): bool {
+		return PHP_SAPI === 'cli' || ( defined( 'MW_ENTRY_POINT' ) && MW_ENTRY_POINT === 'cli' );
 	}
 
 	/**

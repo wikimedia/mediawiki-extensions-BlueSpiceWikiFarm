@@ -3,13 +3,14 @@
 namespace BlueSpice\WikiFarm\AccessControl;
 
 use BlueSpice\WikiFarm\InstanceEntity;
+use BlueSpice\WikiFarm\Setup;
 use InvalidArgumentException;
 use MediaWiki\Config\Config;
 use Wikimedia\Rdbms\ILoadBalancer;
 
 class WikiAccessLookup {
 
-	private const TABLE = 'wiki_access_levels';
+	protected const TABLE = 'wiki_access_levels';
 
 	/**
 	 * @param ILoadBalancer $lb
@@ -61,7 +62,11 @@ class WikiAccessLookup {
 	 */
 	public function getAccessLevelForInstance( InstanceEntity $instance ): string {
 		$db = $this->lb->getConnection( DB_PRIMARY );
-		if ( !$db || !$db->tableExists( static::TABLE ) ) {
+		if ( !$db ) {
+			return 'private';
+		}
+		// This runs on every request (`Dispatcher::setupAccessGroups`), see `Setup::isCliRequest()`
+		if ( $this->isCli() && !$db->tableExists( static::TABLE, __METHOD__ ) ) {
 			return 'private';
 		}
 		$row = $db->newSelectQueryBuilder()
@@ -76,6 +81,13 @@ class WikiAccessLookup {
 		}
 
 		return $row->wal_level;
+	}
+
+	/**
+	 * @return bool
+	 */
+	protected function isCli(): bool {
+		return Setup::isCliRequest();
 	}
 
 	/**
