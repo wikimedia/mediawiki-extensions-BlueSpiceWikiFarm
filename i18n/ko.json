@@ -2,6 +2,7 @@
 	"@metadata": {
 		"authors": [
 			"Bisang",
+			"Jerrykim306",
 			"Tensama0415",
 			"YeBoy371",
 			"Ykhwong",
@@ -241,5 +242,16 @@
 	"wikifarm-mainpage-content-galaxy-heading": "{{SITENAME}} 지식 기반",
 	"wikifarm-mainpage-content-galaxy-gettingstarted-title": "시작하기",
 	"wikifarm-mainpage-content-galaxy-link-wikipages": "위키 문서",
-	"wikifarm-non-existing-title": "이 위키는 존재하지 않습니다."
+	"wikifarm-non-existing-title": "이 위키는 존재하지 않습니다.",
+	"wikifarm-search-center-filter-wiki-label": "위키",
+	"wikifarm-search-center-filter-wiki-with-values-label": "위키:",
+	"wikifarm-action-createdatabase-description": "데이터베이스 생성",
+	"wikifarm-action-importdata-description": "데이터 가져오기",
+	"wikifarm-action-importimages-description": "파일 가져오기",
+	"wikifarm-config-main-instance-color-indigo": "남색",
+	"wikifarm-config-main-instance-color-purple": "보라색",
+	"wikifarm-config-main-instance-color-pink": "분홍색",
+	"wikifarm-config-main-instance-color-red": "빨간색",
+	"wikifarm-config-main-instance-color-orange": "주황색",
+	"wikifarm-config-main-instance-color-yellow": "노란색"
 }
