@@ -1,7 +1,8 @@
 {
 	"@metadata": {
 		"authors": [
-			"Saraiki"
+			"Saraiki",
+			"Tauqeerkhansurani"
 		]
 	},
 	"wikifarm-farmmanagement-label": "وکیاں",
@@ -45,5 +46,7 @@
 	"wikifarm-config-main-instance-color-purple": "جامنی",
 	"wikifarm-config-main-instance-color-red": "رتا",
 	"wikifarm-config-main-instance-color-orange": "مالٹی",
-	"wikifarm-config-main-instance-color-yellow": "پیلا"
+	"wikifarm-config-main-instance-color-yellow": "پیلا",
+	"wikifarm-gettingstarted-content-galaxy-spreadsheet-intro": "اسپریڈ شیٹاں واقف جدول تے حساب کتاب دی سہولت سیدھی Galaxy وچ گھن آندیاں ہن۔ اسپریڈ شیٹ دے سیلاں دیاں قدراں ول کہیں چارٹ یا KPI بصری کیتے قدر دے طور تے وی ورتیاں ون٘ڄ سڳدیاں ہن۔",
+	"wikifarm-gettingstarted-content-galaxy-spreadsheet-whentouse": "جݙاں تہاݙا مواد بنیادی طور تے جدولی ڈیٹا ہووے، اونکوں بنیادی فارمولیاں یا حساب کتاب دی لوڑ ہووے، یا اوہ سادہ وکی جدول دی بجائے سطراں تے کالم دے طور تے ودھ واضح ہووے۔\n\nاسپریڈ شیٹ سیل تے سیل رینج دیاں قدراں بعد وچ KPI یا چارٹاں کیتے قدر دے طور تے ورتیاں ون٘ڄ سڳدیاں ہن۔"
 }
