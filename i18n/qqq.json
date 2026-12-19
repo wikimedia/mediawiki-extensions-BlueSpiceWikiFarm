@@ -516,5 +516,8 @@
 	"wikifarm-action-createarchive-description": "Description shown for action in management interface",
 	"wikifarm-action-archivestorepackage-description": "Description shown for action in management interface",
 	"wikifarm-action-cleanuparchive-description": "Description shown for action in management interface",
-	"wikifarm-import-error-package-dbtype-mismatch": "Error message shown when the import package database type is not supported by the current wiki installation."
+	"wikifarm-import-error-package-dbtype-mismatch": "Error message shown when the import package database type is not supported by the current wiki installation.",
+	"wikifarm-global-image-usage-heading": "Heading shown on shared file pages above cross-wiki usage entries.",
+	"wikifarm-ve-shared-files-grid-title": "Title of the tab in VE's media dialog",
+	"wikifarm-shared-resources-filelist-banner": "Banner text for the shared resources file list.\n$1 - full URL of the shared resources wiki"
 }
