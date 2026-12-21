@@ -16,7 +16,6 @@ use MediaWiki\Content\ContentHandler;
 use MediaWiki\Content\TextContent;
 use MediaWiki\Context\RequestContext;
 use MediaWiki\Extension\TemplateData\Api\ApiTemplateData;
-use MediaWiki\Extension\TemplateStyles\Hooks as TemplateStylesHooks;
 use MediaWiki\Hook\BeforeParserFetchTemplateRevisionRecordHook;
 use MediaWiki\Hook\EditFormPreloadTextHook;
 use MediaWiki\Hook\GetLocalURLHook;
@@ -159,8 +158,7 @@ class HandleSharedResources implements
 			return;
 		}
 
-		$config = TemplateStylesHooks::getConfig();
-		if ( $config->get( 'TemplateStylesDisable' ) ) {
+		if ( $this->mainConfig->get( 'TemplateStylesDisable' ) ) {
 			return;
 		}
 		$optionsId = spl_object_id( $options );
