@@ -446,5 +446,8 @@
 	"wikifarm-action-createarchive-description": "Abuur xirmada kaydka",
 	"wikifarm-action-archivestorepackage-description": "Kaydi xirmada kaydka",
 	"wikifarm-action-cleanuparchive-description": "Nadiifi faylasha ku meel gaarka ah",
-	"wikifarm-import-error-package-dbtype-mismatch": "Xirmada la soo gelinayo waxay ka kooban tahay nooc xog-ururin ah oo uusan wiki-gu taageerin."
+	"wikifarm-import-error-package-dbtype-mismatch": "Xirmada la soo gelinayo waxay ka kooban tahay nooc xog-ururin ah oo uusan wiki-gu taageerin.",
+	"wikifarm-shared-resources-filelist-banner": "Keliya faylasha wikigan ayaa liiska ku jira. Faylasha la wadaago waxay ku jiraan [$1 liiska faylasha ee wikiga kheyraadka la wadaago].",
+	"wikifarm-global-image-usage-heading": "Waxaa lagu adeegsadaa wikiyo kale",
+	"wikifarm-ve-shared-files-grid-title": "Faylasha la wadaago"
 }
