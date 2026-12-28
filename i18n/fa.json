@@ -1,7 +1,8 @@
 {
 	"@metadata": {
 		"authors": [
-			"Jeeputer"
+			"Jeeputer",
+			"LProfo"
 		]
 	},
 	"wikifarm-instances-menu-section-featured": "برگزیده",
@@ -17,5 +18,6 @@
 	"wikifarm-back-to-main-wiki-btn-aria-label": "گشودن $1",
 	"wikifarm-instances-menu-button-aria-label": "ویکی‌ها: $1",
 	"wikifarm-wiki-back-link-title": "بازگشت به $1",
-	"wikifarm-wiki-back-link-aria-label": "بازگشت به $1"
+	"wikifarm-wiki-back-link-aria-label": "بازگشت به $1",
+	"wikifarm-button-action-label-export": "برون‌برد"
 }
