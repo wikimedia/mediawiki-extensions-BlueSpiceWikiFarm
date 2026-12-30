@@ -5,6 +5,7 @@
 			"LProfo"
 		]
 	},
+	"wikifarm-instance-notsearchable": "جستجوپذیر به‌طور سراسری",
 	"wikifarm-instances-menu-section-featured": "برگزیده",
 	"wikifarm-instances-menu-link-wikis-label": "... نمایش همهٔ ویکی‌ها",
 	"wikifarm-instances-menu-search-more-results-label": "نمایش {{PLURAL:$1|نتیجه|تمام $1 نتیجه}}",
