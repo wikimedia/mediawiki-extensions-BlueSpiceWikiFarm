@@ -446,5 +446,8 @@
 	"wikifarm-action-createarchive-description": "Crear o paquete do arquivo",
 	"wikifarm-action-archivestorepackage-description": "Almacenar o paquete do arquivo",
 	"wikifarm-action-cleanuparchive-description": "Limpar os ficheiros temporais",
-	"wikifarm-import-error-package-dbtype-mismatch": "O paquete de importación contén un tipo de base de datos que non é compatible co wiki"
+	"wikifarm-import-error-package-dbtype-mismatch": "O paquete de importación contén un tipo de base de datos que non é compatible co wiki",
+	"wikifarm-shared-resources-filelist-banner": "Só se listan os ficheiros deste wiki. Os ficheiros compartidos aparecen na [$1 lista de ficheiros do wiki de recursos compartidos].",
+	"wikifarm-global-image-usage-heading": "Usado noutros wikis",
+	"wikifarm-ve-shared-files-grid-title": "Ficheiros compartidos"
 }
